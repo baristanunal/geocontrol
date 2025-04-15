@@ -42,9 +42,14 @@ GeoControl is a software system designed for monitoring physical and environment
 
 # Stakeholders
 
-| Stakeholder name | Description |
-| :--------------: | :---------: |
-| Stakeholder x..  |             |
+| Stakeholder name              | Description                                                                                                            |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Union of Mountain Communities | The original commissioner of GeoControl, responsible for overseeing hydrogeological monitoring in the Piedmont region. |
+| System Administrator          | Person with the Admin role in GeoControl who manages user access and full system configurations.                       |
+| Operator                      | A user role that handles network, gateway, and sensor configurations, as well as measurement input.                    |
+| Viewer                        | A user with read-only access to system data for monitoring and analysis purposes.                                      |
+| External Customers            | Other municipalities, private companies, or institutions using GeoControl for environmental monitoring.                |
+| Software Developers           | The technical team responsible for developing, maintaining, and updating the GeoControl system.                        |
 
 # Context Diagram and interfaces
 
@@ -57,7 +62,6 @@ GeoControl is a software system designed for monitoring physical and environment
 ## Interfaces
 
 \<describe here each interface in the context diagram>
-
 
 |   Actor   | Logical Interface | Physical Interface |
 | :-------: | :---------------: | :----------------: |
@@ -79,22 +83,24 @@ GeoControl is a software system designed for monitoring physical and environment
 
 \<they match to high level use cases>
 
-|  ID   | Description |
-| :---: | :---------: |
-|  FR1  |             |
-|  FR2  |             |
-| FRx.. |             |
+## Functional Requirements
+
+| ID  | Title       | Description                                                                                                                                                                                                                                                                                                                                                                                                     |
+| --- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FR1 | Log In      | As a user, I should be able to access the login page where I can input my username and password. Upon clicking the "Log In" button, the system should authenticate my credentials and issue an access token that I can use for subsequent API requests. The token should be valid for 30 minutes, after which I must log in again to refresh the token.                                                         |
+| FR2 | Add Network | As an Operator, I should be able to add a new network to the system by providing a unique network code, a descriptive name, and a brief description of the network. Once the required information is entered, I should be able to click the "Add Network" button, which will store the new network in the system. This network will be available for further management, including adding gateways and sensors. |
 
 ## Non Functional Requirements
 
 \<Describe constraints on functional requirements>
 
-|   ID    | Type (efficiency, reliability, ..) | Description | Refers to |
-| :-----: | :--------------------------------: | :---------: | :-------: |
-|  NFR1   |                                    |             |           |
-|  NFR2   |                                    |             |           |
-|  NFR3   |                                    |             |           |
-| NFRx .. |                                    |             |           |
+# Non Functional Requirements
+
+| ID   | Type        | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Refers to                              |
+| ---- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
+| NFR1 | Usability   | The login process should take no more than 5 seconds to complete from the moment the user presses the "Log In" button until the system responds with access to the dashboard. Additionally, the overall page load time for the user dashboard should not exceed 10 seconds. User interaction with the system (such as navigating between pages or adding data) should feel responsive and intuitive, with minimal delay between actions and system feedback.                                                                                                                                                                                           | Authentication, User Experience        |
+| NFR2 | Scalability | GeoControl is designed with scalability in mind. Initially, the system will support up to 1,000 active users simultaneously without any degradation in performance. As user numbers increase, the system should be capable of scaling horizontally to accommodate up to 10,000 active users, ensuring that the user experience remains unaffected. The database design will support future growth, allowing for the addition of new sensor types and monitoring networks without requiring significant rework. The architecture will allow for an easy transition to handle increased data volume as more devices and sensors are added to the system. | System Growth, Data Management         |
+| NFR3 | Reliability | The system should guarantee that at least 99.99% of sensor measurements are successfully stored and retrieved within 30 seconds of being transmitted by the gateway. This will ensure that no more than 6 measurements are lost per year per sensor, maintaining data accuracy and completeness. Additionally, the system should handle a minimum of 1,000 concurrent measurement uploads without performance degradation.                                                                                                                                                                                                                             | Measurement Collection, Data Retention |
 
 # Use case diagram and use cases
 
