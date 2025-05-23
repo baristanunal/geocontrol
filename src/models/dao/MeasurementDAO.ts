@@ -1,4 +1,10 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, CreateDateColumn } from "typeorm";
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  CreateDateColumn,
+} from "typeorm";
 import { SensorDAO } from "./SensorDAO";
 
 @Entity("measurements")
@@ -17,4 +23,4 @@ export class MeasurementDAO {
 
   @ManyToOne(() => SensorDAO, (sensor) => sensor.measurements)
   sensor: SensorDAO;
-} 
+}

@@ -18,4 +18,4 @@ export class GatewayDAO {
 
   @OneToMany(() => SensorDAO, (sensor) => sensor.gateway)
   sensors: SensorDAO[];
-} 
+}
