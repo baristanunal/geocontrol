@@ -3,17 +3,17 @@ import { GatewayDAO } from "@dao/GatewayDAO";
 
 @Entity("networks")
 export class NetworkDAO {
-  @PrimaryColumn({ nullable: false })
+  @PrimaryColumn({ nullable: false, unique: true })
   code: string;
 
-  @Column({ nullable: true })
-  name?: string;
+  @Column({ nullable: false })
+  name: string;
 
   @Column({ nullable: true })
-  description?: string;
+  description: string;
 
   @OneToMany(() => GatewayDAO, (gateway) => gateway.network, {
-    cascade: true,
+    cascade: false,
     eager: false,
   })
   gateways?: GatewayDAO[];
