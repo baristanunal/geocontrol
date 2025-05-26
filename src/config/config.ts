@@ -15,7 +15,7 @@ const URL_SENSORS = "/:gatewayMac/sensors";
 export const TOKEN_LIFESPAN = "24h";
 export const SECRET_KEY = "b}2ZzqQ!eQ!t7rFeT[GHs6FZ+*L]2VqR{vnLn>4-V3[5W-V{f^";
 export const CONFIG = {
-  APP_PORT: process.env.PORT || 5000,
+  APP_PORT: process.env.PORT || 5001,
 
   DB_TYPE: process.env.DB_TYPE || "sqlite",
   DB_HOST: process.env.DB_HOST || undefined,
@@ -41,6 +41,7 @@ export const CONFIG = {
     V1_GATEWAYS: APP_V1_BASE_URL + URL_NETWORKS + URL_GATEWAYS,
     V1_SENSORS: APP_V1_BASE_URL + URL_NETWORKS + URL_GATEWAYS + URL_SENSORS
   },
+  
   LOG_LEVEL: process.env.LOG_LEVEL || "info",
   LOG_PATH: process.env.LOG_PATH || "logs",
   ERROR_LOG_FILE: process.env.ERROR_LOG_FILE || "error.log",

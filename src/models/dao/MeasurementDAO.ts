@@ -6,15 +6,15 @@ export class MeasurementDAO {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @CreateDateColumn()
-  createdAt: Date;
-
   @Column("float", { nullable: false })
   value: number;
 
-  @Column({ nullable: false, default: false })
-  isOutlier: boolean;
+  @CreateDateColumn()
+  createdAt: Date;
 
-  @ManyToOne(() => SensorDAO, (sensor) => sensor.measurements)
+  @ManyToOne(() => SensorDAO, (sensor) => sensor.measurements ,{
+    cascade: false,
+    eager: false,
+  })
   sensor: SensorDAO;
 } 

@@ -5,6 +5,10 @@ import { Network as NetworkDTO } from "@dto/Network";
 import { NetworkDAO } from "@models/dao/NetworkDAO";
 import { ErrorDTO } from "@models/dto/ErrorDTO";
 import { UserType } from "@models/UserType";
+import { GatewayDAO } from "@models/dao/GatewayDAO";
+import { Gateway } from "@models/dto/Gateway";
+import { SensorDAO } from "@models/dao/SensorDAO";
+import { Sensor } from "@models/dto/Sensor";
 
 export function createErrorDTO(
   code: number,
@@ -58,4 +62,23 @@ function removeNullAttributes<T>(dto: T): Partial<T> {
         (!Array.isArray(value) || value.length > 0)
     )
   ) as Partial<T>;
+}
+
+export function mapGatewayDAOToDTO(dao: GatewayDAO): Gateway {
+  return {
+    macAddress: dao.macAddress,
+    name: dao.name,
+    description: dao.description,
+    sensors: dao.sensors?.map(mapSensorDAOToDTO) || []
+  };
+}
+
+export function mapSensorDAOToDTO(dao: SensorDAO): Sensor {
+  return {
+    macAddress: dao.macAddress,
+    name: dao.name,
+    description: dao.description,
+    variable: dao.variable,
+    unit: dao.unit
+  };
 }
