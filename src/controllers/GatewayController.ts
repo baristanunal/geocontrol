@@ -1,8 +1,7 @@
 import { Gateway } from "@dto/Gateway";
-import { GatewayRepository } from "@repositories/GatewayRepository";
 import { mapGatewayDAOToDTO } from "@services/mapperService";
 import AppError from "@models/errors/AppError";
-import { GatewayService } from "@services/GatewayService";
+import { GatewayService } from "@services/gatewayService";
 
 export async function getAllGateways(networkCode: string): Promise<Gateway[]> {
   if (!networkCode) throw new AppError("Network code is required", 400);
