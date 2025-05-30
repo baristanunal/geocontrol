@@ -1,7 +1,5 @@
 import { NetworkRepository } from "@repositories/NetworkRepository";
 import { NetworkDAO } from "@dao/NetworkDAO";
-import { ConflictError } from "@models/errors/ConflictError";
-import { NotFoundError } from "@models/errors/NotFoundError";
 
 const mockFind = jest.fn();
 const mockSave = jest.fn();
@@ -13,6 +11,7 @@ jest.mock("@database", () => ({
       find: mockFind,
       save: mockSave,
       remove: mockRemove,
+      findOne: mockFind,
     }),
   },
 }));
@@ -25,7 +24,7 @@ describe("NetworkRepository: mocked database", () => {
   });
 
   it("create network", async () => {
-    mockFind.mockResolvedValue([]);
+    mockFind.mockResolvedValue(undefined);
 
     const net = new NetworkDAO();
     net.code = "net001";
@@ -48,26 +47,13 @@ describe("NetworkRepository: mocked database", () => {
     });
   });
 
-  it("create network: conflict", async () => {
-    const existing = new NetworkDAO();
-    existing.code = "net001";
-    existing.name = "Dup";
-    existing.description = "Dup";
-
-    mockFind.mockResolvedValue([existing]);
-
-    await expect(repo.createNetwork("net001", "Dup", "Dup")).rejects.toThrow(
-      ConflictError
-    );
-  });
-
   it("get network by code", async () => {
     const found = new NetworkDAO();
     found.code = "net001";
     found.name = "Test";
     found.description = "Desc";
 
-    mockFind.mockResolvedValue([found]);
+    mockFind.mockResolvedValue(found);
 
     const result = await repo.getNetworkByCode("net001");
     expect(result).toBe(found);
@@ -75,9 +61,10 @@ describe("NetworkRepository: mocked database", () => {
   });
 
   it("get network by code: not found", async () => {
-    mockFind.mockResolvedValue([]);
+    mockFind.mockResolvedValue(null);
 
-    await expect(repo.getNetworkByCode("ghost")).rejects.toThrow(NotFoundError);
+    const result = await repo.getNetworkByCode("ghost");
+    expect(result).toBeNull();
   });
 
   it("delete network", async () => {
@@ -86,11 +73,8 @@ describe("NetworkRepository: mocked database", () => {
     net.name = "ToDelete";
     net.description = "Gone";
 
-    mockFind.mockResolvedValue([net]);
     mockRemove.mockResolvedValue(undefined);
-
-    await repo.deleteNetwork("net001");
-
+    await repo.deleteNetwork(net);
     expect(mockRemove).toHaveBeenCalledWith(net);
   });
 });

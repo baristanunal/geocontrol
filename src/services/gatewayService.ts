@@ -13,12 +13,6 @@ export class GatewayService {
   private repository = new GatewayRepository();
   private networkRepository = new NetworkRepository();
 
-  /**
-   * Get all gateways.
-   */
-  async getAllGateways(): Promise<GatewayDAO[]> {
-    return this.repository.findAll();
-  }
 
   /**
    * Get all gateways for a given network.
@@ -31,9 +25,6 @@ export class GatewayService {
       throw new NotFoundError("Network with code '${networkCode}' not found");
     }
     const gateways = await this.repository.getAllGatewaysByNetwork(networkCode);
-    // if (gateways.length === 0) {
-    //   throw new NotFoundError("No gateways found for network '${networkCode}'");
-    // }
     return gateways;
   }
 
@@ -60,7 +51,7 @@ export class GatewayService {
    * @param networkCode - The code of the network.
    * @param gatewayData - Data to create the gateway.
    */
-  async createGateway(networkCode: string, gatewayData: Gateway): Promise<GatewayDAO> {
+  async createGateway(networkCode: string, gatewayData: Gateway): Promise<void> {
     // check if the network exists
     const network = await this.networkRepository.getNetworkByCode(networkCode);
     if (!network) {
@@ -71,7 +62,7 @@ export class GatewayService {
     if (existingGateway) {
       throw new ConflictError("Gateway with MAC address '${gatewayData.macAddress}' already exists");
     }
-    return this.repository.createGateway(networkCode, gatewayData);
+    this.repository.createGateway(networkCode, gatewayData);
   }
 
   /**
@@ -79,11 +70,7 @@ export class GatewayService {
    * @param macAddress - The MAC address of the gateway to update.
    * @param partialData - Partial data for update.
    */
-  async updateGateway(
-    networkCode: string,
-    macAddress: string,
-    gateway: Gateway
-  ): Promise<GatewayDAO> {
+  async updateGateway(networkCode: string, macAddress: string, gateway: Gateway): Promise<void> {
     // check if the network exists
     const network = await this.networkRepository.getNetworkByCode(networkCode);
     if (!network) {
@@ -94,7 +81,7 @@ export class GatewayService {
     if (!existingGateway) {
       throw new NotFoundError("Gateway with MAC address '${macAddress}' not found");
     }
-    return this.repository.updateGateway(networkCode, macAddress, gateway);
+    this.repository.updateGateway(existingGateway, gateway);
   }
 
   /**
@@ -107,10 +94,10 @@ export class GatewayService {
     if (!network) {
       throw new NotFoundError("Network with code '${networkCode}' not found");
     }
-    const gateway = await this.repository.getGatewayByMacAddress(networkCode, macAddress);
-    if (!gateway) {
+    const existingGateway = await this.repository.getGatewayByMacAddress(networkCode, macAddress);
+    if (!existingGateway) {
       throw new NotFoundError("Gateway with MAC address '${macAddress}' not found");
     }
-    this.repository.deleteGateway(networkCode, macAddress);
+    this.repository.deleteGateway(existingGateway);
   }
 }

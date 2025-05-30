@@ -5,7 +5,6 @@ import {
   TestDataSource,
 } from "@test/setup/test-datasource";
 import { NetworkDAO } from "@dao/NetworkDAO";
-import { NotFoundError } from "@models/errors/NotFoundError";
 import { ConflictError } from "@models/errors/ConflictError";
 
 beforeAll(async () => {
@@ -40,19 +39,13 @@ describe("NetworkRepository: SQLite in-memory", () => {
   });
 
   it("get network: not found", async () => {
-    await expect(repo.getNetworkByCode("ghost")).rejects.toThrow(NotFoundError);
-  });
-
-  it("create network: conflict", async () => {
-    await repo.createNetwork("net001", "First", "First description");
-    await expect(
-      repo.createNetwork("net001", "Duplicate", "Dup desc")
-    ).rejects.toThrow(ConflictError);
+    await expect(repo.getNetworkByCode("ghost")).resolves.toBeNull();
   });
 
   it("update network", async () => {
     await repo.createNetwork("net001", "Name1", "Desc1");
-    await repo.updateNetwork("net001", "Name2", "Desc2");
+    const net = await repo.getNetworkByCode("net001");
+    await repo.updateNetwork(net, { name: "Name2", description: "Desc2" });
 
     const updated = await repo.getNetworkByCode("net001");
     expect(updated.name).toBe("Name2");
@@ -61,10 +54,9 @@ describe("NetworkRepository: SQLite in-memory", () => {
 
   it("delete network", async () => {
     await repo.createNetwork("net001", "DeleteMe", "To be removed");
-    await repo.deleteNetwork("net001");
+    const net = await repo.getNetworkByCode("net001");
+    await repo.deleteNetwork(net);
 
-    await expect(repo.getNetworkByCode("net001")).rejects.toThrow(
-      NotFoundError
-    );
+    await expect(repo.getNetworkByCode("net001")).resolves.toBeNull();
   });
 });

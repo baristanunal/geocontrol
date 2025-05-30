@@ -13,31 +13,23 @@ export async function getGateway(networkCode: string, macAddress: string): Promi
   if (!networkCode) throw new AppError("Network code is required", 400);
   if (!macAddress) throw new AppError("Gateway MAC address is required", 400);
   const gatewayService = new GatewayService();
-  // retrieve data from service
   return mapGatewayDAOToDTO(await gatewayService.getGatewayByMacAddress(networkCode, macAddress));
 }
 
-export async function createGateway(networkCode: string, gateway: Gateway): Promise<Gateway> {
+export async function createGateway(networkCode: string, gateway: Gateway): Promise<void> {
   if (!networkCode) throw new AppError("Network code is required", 400);
   if (!gateway.macAddress) throw new AppError("Gateway MAC address is required", 400);
   if (!gateway.name) throw new AppError("Gateway name is required", 400);
   const gatewayService = new GatewayService();
-  return mapGatewayDAOToDTO(
-    await gatewayService.createGateway(
-      networkCode,
-      gateway
-    )
-  );
+  await gatewayService.createGateway(networkCode, gateway);
 }
 
-export async function updateGateway(networkCode: string, macAddress: string, gateway: Gateway): Promise<Gateway> {
+export async function updateGateway(networkCode: string, macAddress: string, gateway: Gateway): Promise<void> {
   if (!networkCode) throw new AppError("Network code is required", 400);
   if (!macAddress) throw new AppError("Gateway MAC address is required", 400);
   if (!gateway.name) throw new AppError("Gateway name is required", 400);
   const gatewayService = new GatewayService();
-  return mapGatewayDAOToDTO(
-    await gatewayService.updateGateway(networkCode, macAddress, gateway)
-  );
+  await gatewayService.updateGateway(networkCode, macAddress, gateway);
 }
 
 export async function deleteGateway(networkCode: string, macAddress: string): Promise<void> {

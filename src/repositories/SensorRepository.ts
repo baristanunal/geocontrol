@@ -3,39 +3,21 @@ import { Repository } from "typeorm";
 import { SensorDAO } from "@dao/SensorDAO";
 import { GatewayDAO } from "@dao/GatewayDAO";
 import { NetworkDAO } from "@models/dao/NetworkDAO";
-import { findOrThrowNotFound, throwConflictIfFound } from "@utils";
+import { Sensor } from "@models/dto/Sensor";
 
 export class SensorRepository {
   private repo: Repository<SensorDAO>;
-  private gatewayRepo: Repository<GatewayDAO>;
 
   constructor() {
     this.repo = AppDataSource.getRepository(SensorDAO);
-    this.gatewayRepo = AppDataSource.getRepository(GatewayDAO);
   }
 
   async getAllSensors(networkCode: string, gatewayMac: string): Promise<SensorDAO[]> {
-    const gateway = await this.gatewayRepo.findOne({
-      where: { macAddress: gatewayMac, network: { code: networkCode } }
-    });
-    if (!gateway) {
-      throw new Error(`Gateway with MAC address '${gatewayMac}' not found in network '${networkCode}'`);
-    }
     return this.repo.find({ where: { gateway: { macAddress: gatewayMac } }});
   }
 
-  async getSensorByMacAddress(networkCode: string, gatewayMac: string, sensorMac: string): Promise<SensorDAO> {
-    const gateway = await this.gatewayRepo.findOne({
-      where: { macAddress: gatewayMac, network: { code: networkCode } }
-    });
-    if (!gateway) {
-      throw new Error(`Gateway with MAC address '${gatewayMac}' not found in network '${networkCode}'`);
-    }
-    return findOrThrowNotFound(
-      await this.repo.find({ where: { macAddress: sensorMac, gateway: { macAddress: gatewayMac }}}),
-      () => true,
-      `Sensor with MAC address '${sensorMac}' not found in gateway '${gatewayMac}'`
-    );
+  async getSensorByMacAddress(networkCode: string, gatewayMac: string, sensorMac: string): Promise<SensorDAO | null> {
+    return this.repo.findOne({ where: { macAddress: sensorMac, gateway: { macAddress: gatewayMac, network: { code: networkCode } } }});
   }
 
   async createSensor(
@@ -46,51 +28,25 @@ export class SensorRepository {
     variable: string,
     unit: string,
     description?: string
-  ): Promise<SensorDAO> {
-    const gateway = await this.gatewayRepo.findOne({
-      where: { macAddress: gatewayMac, network: { code: networkCode } }
-    });
-    if (!gateway) {
-      throw new Error(`Gateway with MAC address '${gatewayMac}' not found in network '${networkCode}'`);
-    }
-
-    throwConflictIfFound(
-      await this.repo.find({ where: { macAddress } }),
-      () => true,
-      `Sensor with MAC address '${macAddress}' already exists`
-    );
-
-    return this.repo.save({
-      macAddress,
-      name,
-      variable,
-      unit,
-      description,
-      gateway
-    });
+  ): Promise<void> {
+    this.repo.save({macAddress, name, variable, unit, description, gateway: { macAddress: gatewayMac, network: { code: networkCode } }});
   }
 
-  async updateSensor(
-    networkCode: string,
-    gatewayMac: string,
-    sensorMac: string,
-    name: string,
-    variable: string,
-    unit: string,
-    description?: string
-  ): Promise<SensorDAO> {
-    const sensor = await this.getSensorByMacAddress(networkCode, gatewayMac, sensorMac);
-    sensor.name = name;
-    sensor.variable = variable;
-    sensor.unit = unit;
-    sensor.description = description;
-    return this.repo.save(sensor);
+  async updateSensor(existingSensor: SensorDAO, sensorUpdated: Sensor): Promise<void> {
+    if (sensorUpdated.name) existingSensor.name = sensorUpdated.name;
+    if (sensorUpdated.variable) existingSensor.variable = sensorUpdated.variable;
+    if (sensorUpdated.unit) existingSensor.unit = sensorUpdated.unit;
+    if (sensorUpdated.description) existingSensor.description = sensorUpdated.description;
+    if (sensorUpdated.macAddress) existingSensor.macAddress = sensorUpdated.macAddress;
+    await this.repo.save(existingSensor);
   }
 
-  async deleteSensor(networkCode: string, gatewayMac: string, sensorMac: string): Promise<void> {
-    await this.repo.remove(await this.getSensorByMacAddress(networkCode, gatewayMac, sensorMac));
+  async deleteSensor(sensor: SensorDAO): Promise<void> {
+    await this.repo.remove(sensor);
   }
 
+
+  // TODO: UPDATE THIS AND CREATE A SERVICE FOR THIS AND USER IT IN THE CONTROLLER
   async getSensorsByNetwork(network: NetworkDAO): Promise<SensorDAO[]> {
     const gateways = await AppDataSource.getRepository(GatewayDAO).find({ where: { network } });
     let sensors: SensorDAO[] = [];

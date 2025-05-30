@@ -5,7 +5,7 @@ import {
   createNetwork,
   deleteNetwork,
   getAllNetworks,
-  getNetworkByCode,
+  getNetwork,
   updateNetwork,
 } from "@controllers/networkController";
 import { NetworkFromJSON } from "@dto/Network";
@@ -14,8 +14,8 @@ const router = Router();
 
 // Get all networks (Any authenticated user)
 router.get(
-  "",
-  authenticateUser([UserType.Admin, UserType.Operator, UserType.Viewer]),
+  "/",
+  authenticateUser(),
   async (req, res, next) => {
     try {
       const networks = await getAllNetworks();
@@ -28,7 +28,7 @@ router.get(
 
 // Create a new network (Admin & Operator)
 router.post(
-  "",
+  "/",
   authenticateUser([UserType.Admin, UserType.Operator]),
   async (req, res, next) => {
     try {
@@ -44,10 +44,10 @@ router.post(
 // Get a specific network (Any authenticated user)
 router.get(
   "/:networkCode",
-  authenticateUser([UserType.Admin, UserType.Operator, UserType.Viewer]),
+  authenticateUser(),
   async (req, res, next) => {
     try {
-      const network = await getNetworkByCode(req.params.networkCode);
+      const network = await getNetwork(req.params.networkCode);
       res.status(200).json(network);
     } catch (error) {
       next(error);

@@ -35,8 +35,8 @@ export class GatewayRepository {
   }
 
 
-  async createGateway(networkCode: string, gateway: Gateway): Promise<GatewayDAO> {
-    return this.repo.save({
+  async createGateway(networkCode: string, gateway: Gateway): Promise<void> {
+    this.repo.save({
       macAddress: gateway.macAddress,
       name: gateway.name,
       description: gateway.description,
@@ -44,16 +44,15 @@ export class GatewayRepository {
     });
   }
 
-  async updateGateway(networkCode: string, macAddress: string, gatewayUpdated: Gateway): Promise<GatewayDAO> {
-    const gateway = await this.getGatewayByMacAddress(networkCode, macAddress);
-    if (gatewayUpdated.name) gateway.name = gatewayUpdated.name;
-    if (gatewayUpdated.description) gateway.description = gatewayUpdated.description;
-    if (gatewayUpdated.macAddress) gateway.macAddress = gatewayUpdated.macAddress;
-    return this.repo.save(gateway);
+  async updateGateway(existingGateway: GatewayDAO, gatewayUpdated: Gateway): Promise<void> {
+    if (gatewayUpdated.name) existingGateway.name = gatewayUpdated.name;
+    if (gatewayUpdated.description) existingGateway.description = gatewayUpdated.description;
+    if (gatewayUpdated.macAddress) existingGateway.macAddress = gatewayUpdated.macAddress;
+    await this.repo.save(existingGateway);
   }
 
 
-  async deleteGateway(networkCode: string, macAddress: string): Promise<void> {
-    await this.repo.remove(await this.getGatewayByMacAddress(networkCode, macAddress));
+  async deleteGateway(gateway: GatewayDAO): Promise<void> {
+    await this.repo.remove(gateway);
   }
 }

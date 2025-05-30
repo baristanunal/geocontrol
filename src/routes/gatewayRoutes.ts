@@ -8,7 +8,8 @@ const router = Router({ mergeParams: true });
 // Get all gateways of a network (Any authenticated user)
 router.get("/", authenticateUser(), async (req, res, next) => {
   try {
-    res.json(await getAllGateways(req.params.networkCode));
+    const gateways = await getAllGateways(req.params.networkCode);
+    res.status(200).json(gateways);
   } catch (error) {
     next(error);
   }
@@ -19,7 +20,8 @@ router.post("/",
   authenticateUser([UserType.Admin, UserType.Operator]), 
   async (req, res, next) => {
   try {
-    res.status(201).json(await createGateway(req.params.networkCode, req.body));
+    await createGateway(req.params.networkCode, req.body);
+    res.status(201).send();
   } catch (error) {
     next(error);
   }
@@ -28,7 +30,8 @@ router.post("/",
 // Get a specific gateway (Any authenticated user)
 router.get("/:gatewayMac", authenticateUser(), async (req, res, next) => {
   try {
-    res.json(await getGateway(req.params.networkCode, req.params.gatewayMac));
+    const gateway = await getGateway(req.params.networkCode, req.params.gatewayMac)
+    res.status(200).json(gateway);
   } catch (error) {
     next(error);
   }
@@ -37,7 +40,8 @@ router.get("/:gatewayMac", authenticateUser(), async (req, res, next) => {
 // Update a gateway (Admin & Operator)
 router.patch("/:gatewayMac", authenticateUser([UserType.Admin, UserType.Operator]), async (req, res, next) => {
   try {
-    res.json(await updateGateway(req.params.networkCode, req.params.gatewayMac, req.body));
+    await updateGateway(req.params.networkCode, req.params.gatewayMac, req.body);
+    res.status(204).send();
   } catch (error) {
     next(error);
   }

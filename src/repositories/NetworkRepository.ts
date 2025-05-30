@@ -1,7 +1,7 @@
 import { AppDataSource } from "@database";
 import { Repository } from "typeorm";
 import { NetworkDAO } from "@dao/NetworkDAO";
-import { findOrThrowNotFound, throwConflictIfFound } from "@utils";
+import { Network as NetworkDTO } from "@dto/Network";
 
 export class NetworkRepository {
   private repo: Repository<NetworkDAO>;
@@ -20,12 +20,8 @@ export class NetworkRepository {
   /**
    * Get a network by its code
    */
-  async getNetworkByCode(code: string): Promise<NetworkDAO> {
-    return findOrThrowNotFound(
-      await this.repo.find({ where: { code }, relations: ["gateways", "gateways.sensors"] }),
-      () => true,
-      `Network with code '${code}' not found`
-    );
+  async getNetworkByCode(code: string): Promise<NetworkDAO | null> {
+    return this.repo.findOne({ where: { code }, relations: ["gateways", "gateways.sensors"] });
   }
 
   /**
@@ -36,12 +32,6 @@ export class NetworkRepository {
     name?: string,
     description?: string
   ): Promise<NetworkDAO> {
-    throwConflictIfFound(
-      await this.repo.find({ where: { code } }),
-      () => true,
-      `Network with code '${code}' already exists`
-    );
-
     return this.repo.save({
       code,
       name,
@@ -53,21 +43,19 @@ export class NetworkRepository {
    * Update an existing network
    */
   async updateNetwork(
-    code: string,
-    name?: string,
-    description?: string
+    existingNetwork: NetworkDAO,
+    networkUpdated: NetworkDTO
   ): Promise<void> {
-    const network = await this.getNetworkByCode(code);
-    network.name = name;
-    network.description = description;
-    await this.repo.save(network);
+    if (networkUpdated.code) existingNetwork.code = networkUpdated.code;
+    if (networkUpdated.name) existingNetwork.name = networkUpdated.name;
+    if (networkUpdated.description) existingNetwork.description = networkUpdated.description;
+    await this.repo.save(existingNetwork);
   }
 
   /**
    * Delete a network
    */
-  async deleteNetwork(code: string): Promise<void> {
-    const network = await this.getNetworkByCode(code);
+  async deleteNetwork(network: NetworkDAO): Promise<void> {
     await this.repo.remove(network);
   }
 }
