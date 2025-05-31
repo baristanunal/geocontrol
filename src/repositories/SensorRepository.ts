@@ -12,12 +12,24 @@ export class SensorRepository {
     this.repo = AppDataSource.getRepository(SensorDAO);
   }
 
-  async getAllSensors(networkCode: string, gatewayMac: string): Promise<SensorDAO[]> {
-    return this.repo.find({ where: { gateway: { macAddress: gatewayMac } }});
+  async getAllSensors(
+    networkCode: string,
+    gatewayMac: string
+  ): Promise<SensorDAO[]> {
+    return this.repo.find({ where: { gateway: { macAddress: gatewayMac } } });
   }
 
-  async getSensorByMacAddress(networkCode: string, gatewayMac: string, sensorMac: string): Promise<SensorDAO | null> {
-    return this.repo.findOne({ where: { macAddress: sensorMac, gateway: { macAddress: gatewayMac, network: { code: networkCode } } }});
+  async getSensorByMacAddress(
+    networkCode: string,
+    gatewayMac: string,
+    sensorMac: string
+  ): Promise<SensorDAO | null> {
+    return this.repo.findOne({
+      where: {
+        macAddress: sensorMac,
+        gateway: { macAddress: gatewayMac, network: { code: networkCode } },
+      },
+    });
   }
 
   async createSensor(
@@ -29,15 +41,28 @@ export class SensorRepository {
     unit: string,
     description?: string
   ): Promise<void> {
-    this.repo.save({macAddress, name, variable, unit, description, gateway: { macAddress: gatewayMac, network: { code: networkCode } }});
+    this.repo.save({
+      macAddress,
+      name,
+      variable,
+      unit,
+      description,
+      gateway: { macAddress: gatewayMac, network: { code: networkCode } },
+    });
   }
 
-  async updateSensor(existingSensor: SensorDAO, sensorUpdated: Sensor): Promise<void> {
+  async updateSensor(
+    existingSensor: SensorDAO,
+    sensorUpdated: Sensor
+  ): Promise<void> {
     if (sensorUpdated.name) existingSensor.name = sensorUpdated.name;
-    if (sensorUpdated.variable) existingSensor.variable = sensorUpdated.variable;
+    if (sensorUpdated.variable)
+      existingSensor.variable = sensorUpdated.variable;
     if (sensorUpdated.unit) existingSensor.unit = sensorUpdated.unit;
-    if (sensorUpdated.description) existingSensor.description = sensorUpdated.description;
-    if (sensorUpdated.macAddress) existingSensor.macAddress = sensorUpdated.macAddress;
+    if (sensorUpdated.description)
+      existingSensor.description = sensorUpdated.description;
+    if (sensorUpdated.macAddress)
+      existingSensor.macAddress = sensorUpdated.macAddress;
     await this.repo.save(existingSensor);
   }
 
@@ -45,15 +70,18 @@ export class SensorRepository {
     await this.repo.remove(sensor);
   }
 
-
   // TODO: UPDATE THIS AND CREATE A SERVICE FOR THIS AND USER IT IN THE CONTROLLER
   async getSensorsByNetwork(network: NetworkDAO): Promise<SensorDAO[]> {
-    const gateways = await AppDataSource.getRepository(GatewayDAO).find({ where: { network } });
+    const gateways = await AppDataSource.getRepository(GatewayDAO).find({
+      where: { network },
+    });
     let sensors: SensorDAO[] = [];
     for (const gateway of gateways) {
-      const gatewaySensors = await AppDataSource.getRepository(SensorDAO).find({ where: { gateway } });
+      const gatewaySensors = await AppDataSource.getRepository(SensorDAO).find({
+        where: { gateway },
+      });
       sensors = sensors.concat(gatewaySensors);
     }
     return sensors;
   }
-} 
+}

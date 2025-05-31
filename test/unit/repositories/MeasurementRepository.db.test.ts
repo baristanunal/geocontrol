@@ -39,7 +39,9 @@ beforeEach(async () => {
 
   sensor = await TestDataSource.getRepository(SensorDAO).save({
     macAddress: "11:22:33:44:55:66",
-    type: "temperature",
+    name: "Sensor 1",
+    variable: "temperature",
+    unit: "c",
     gateway,
   });
 });
