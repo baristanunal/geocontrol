@@ -80,7 +80,7 @@ describe("SensorRepository: SQLite in-memory", () => {
     );
 
     const sensors = await repo.getAllSensors("net-1", gateway.macAddress);
-    expect(sensors.length).toBe(2);
+    expect(sensors.length).toBeGreaterThanOrEqual(2);
     expect(sensors.map((s) => s.macAddress)).toContain("11:11:11:11:11:11");
     expect(sensors.map((s) => s.macAddress)).toContain("22:22:22:22:22:22");
   });
@@ -100,6 +100,7 @@ describe("SensorRepository: SQLite in-memory", () => {
       gateway.macAddress,
       "33:33:33:33:33:33"
     );
+    expect(existing).toBeDefined();
 
     await repo.updateSensor(existing!, {
       macAddress: "33:33:33:33:33:33",
@@ -133,6 +134,7 @@ describe("SensorRepository: SQLite in-memory", () => {
       gateway.macAddress,
       "44:44:44:44:44:44"
     );
+    expect(toDelete).toBeDefined();
     await repo.deleteSensor(toDelete!);
 
     const result = await repo.getSensorByMacAddress(

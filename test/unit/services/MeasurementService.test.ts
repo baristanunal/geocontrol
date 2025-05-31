@@ -113,7 +113,8 @@ describe("MeasurementService", () => {
   describe("getMeasurementsForNetwork", () => {
     it("returns measurements for all sensors (happy path)", async () => {
       networkRepo.getNetworkByCode.mockResolvedValue({ code: "N1" } as any);
-      sensorRepo.getSensorsByNetwork.mockResolvedValue([{ macAddress: "S1" }] as any);
+      // @ts-ignore
+      jest.spyOn(service.sensorService, 'getSensorsByNetwork').mockResolvedValue([{ macAddress: "S1" }] as any);
       measurementRepo.getMeasurementsBySensor.mockResolvedValue([{ value: 10, createdAt: new Date() }] as any);
       await expect(service.getMeasurementsForNetwork("N1")).resolves.toBeInstanceOf(Array);
     });
@@ -123,7 +124,8 @@ describe("MeasurementService", () => {
     });
     it("returns empty if no sensors", async () => {
       networkRepo.getNetworkByCode.mockResolvedValue({ code: "N1" } as any);
-      sensorRepo.getSensorsByNetwork.mockResolvedValue([]);
+      // @ts-ignore
+      jest.spyOn(service.sensorService, 'getSensorsByNetwork').mockResolvedValue([]);
       const result = await service.getMeasurementsForNetwork("N1");
       expect(result.length).toBe(0);
     });
@@ -132,7 +134,8 @@ describe("MeasurementService", () => {
   describe("getStatsForNetwork", () => {
     it("returns stats for all sensors (happy path)", async () => {
       networkRepo.getNetworkByCode.mockResolvedValue({ code: "N1" } as any);
-      sensorRepo.getSensorsByNetwork.mockResolvedValue([{ macAddress: "S1" }] as any);
+      // @ts-ignore
+      jest.spyOn(service.sensorService, 'getSensorsByNetwork').mockResolvedValue([{ macAddress: "S1" }] as any);
       measurementRepo.getMeasurementsBySensor.mockResolvedValue([{ value: 10, createdAt: new Date() }] as any);
       await expect(service.getStatsForNetwork("N1")).resolves.toBeInstanceOf(Array);
     });
@@ -142,7 +145,8 @@ describe("MeasurementService", () => {
     });
     it("returns empty if no sensors", async () => {
       networkRepo.getNetworkByCode.mockResolvedValue({ code: "N1" } as any);
-      sensorRepo.getSensorsByNetwork.mockResolvedValue([]);
+      // @ts-ignore
+      jest.spyOn(service.sensorService, 'getSensorsByNetwork').mockResolvedValue([]);
       const result = await service.getStatsForNetwork("N1");
       expect(result.length).toBe(0);
     });
@@ -151,7 +155,8 @@ describe("MeasurementService", () => {
   describe("getOutliersForNetwork", () => {
     it("returns outliers for all sensors (happy path)", async () => {
       networkRepo.getNetworkByCode.mockResolvedValue({ code: "N1" } as any);
-      sensorRepo.getSensorsByNetwork.mockResolvedValue([{ macAddress: "S1" }] as any);
+      // @ts-ignore
+      jest.spyOn(service.sensorService, 'getSensorsByNetwork').mockResolvedValue([{ macAddress: "S1" }] as any);
       measurementRepo.getMeasurementsBySensor.mockResolvedValue([{ value: 100, createdAt: new Date() }] as any);
       await expect(service.getOutliersForNetwork("N1")).resolves.toBeInstanceOf(Array);
     });
@@ -161,7 +166,8 @@ describe("MeasurementService", () => {
     });
     it("returns empty if no sensors", async () => {
       networkRepo.getNetworkByCode.mockResolvedValue({ code: "N1" } as any);
-      sensorRepo.getSensorsByNetwork.mockResolvedValue([]);
+      // @ts-ignore
+      jest.spyOn(service.sensorService, 'getSensorsByNetwork').mockResolvedValue([]);
       const result = await service.getOutliersForNetwork("N1");
       expect(result.length).toBe(0);
     });

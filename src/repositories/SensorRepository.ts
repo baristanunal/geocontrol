@@ -29,6 +29,7 @@ export class SensorRepository {
         macAddress: sensorMac,
         gateway: { macAddress: gatewayMac, network: { code: networkCode } },
       },
+      relations: ["gateway", "gateway.network"],
     });
   }
 
@@ -40,8 +41,8 @@ export class SensorRepository {
     variable: string,
     unit: string,
     description?: string
-  ): Promise<void> {
-    this.repo.save({
+  ): Promise<SensorDAO> {
+    return this.repo.save({
       macAddress,
       name,
       variable,
@@ -68,20 +69,5 @@ export class SensorRepository {
 
   async deleteSensor(sensor: SensorDAO): Promise<void> {
     await this.repo.remove(sensor);
-  }
-
-  // TODO: UPDATE THIS AND CREATE A SERVICE FOR THIS AND USER IT IN THE CONTROLLER
-  async getSensorsByNetwork(network: NetworkDAO): Promise<SensorDAO[]> {
-    const gateways = await AppDataSource.getRepository(GatewayDAO).find({
-      where: { network },
-    });
-    let sensors: SensorDAO[] = [];
-    for (const gateway of gateways) {
-      const gatewaySensors = await AppDataSource.getRepository(SensorDAO).find({
-        where: { gateway },
-      });
-      sensors = sensors.concat(gatewaySensors);
-    }
-    return sensors;
   }
 }

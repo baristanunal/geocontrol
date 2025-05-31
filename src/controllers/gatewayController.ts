@@ -27,7 +27,6 @@ export async function createGateway(networkCode: string, gateway: Gateway): Prom
 export async function updateGateway(networkCode: string, macAddress: string, gateway: Gateway): Promise<void> {
   if (!networkCode) throw new AppError("Network code is required", 400);
   if (!macAddress) throw new AppError("Gateway MAC address is required", 400);
-  if (!gateway.name) throw new AppError("Gateway name is required", 400);
   const gatewayService = new GatewayService();
   await gatewayService.updateGateway(networkCode, macAddress, gateway);
 }

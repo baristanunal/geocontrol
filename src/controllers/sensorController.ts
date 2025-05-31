@@ -35,9 +35,6 @@ export async function updateSensor(networkCode: string, gatewayMac: string, sens
   if (!networkCode) throw new AppError("Network code is required", 400);
   if (!gatewayMac) throw new AppError("Gateway MAC address is required", 400);
   if (!sensorMac) throw new AppError("Sensor MAC address is required", 400);
-  if (!sensor.name) throw new AppError("Sensor name is required", 400);
-  if (!sensor.variable) throw new AppError("Sensor variable is required", 400);
-  if (!sensor.unit) throw new AppError("Sensor unit is required", 400);
   const sensorService = new SensorService();
   await sensorService.updateSensor(networkCode, gatewayMac, sensorMac, sensor);
 }

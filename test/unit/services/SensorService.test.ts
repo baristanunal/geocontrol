@@ -148,4 +148,35 @@ describe("SensorService", () => {
       await expect(service.deleteSensor("N1", "G1", "S1")).rejects.toThrow(NotFoundError);
     });
   });
+
+  describe("getSensorsByNetwork", () => {
+    it("returns all sensors for a network (happy path)", async () => {
+      const network = { code: "N1" } as any;
+      const gateways = [
+        { macAddress: "G1" },
+        { macAddress: "G2" }
+      ];
+      const sensorsG1 = [
+        { macAddress: "S1" },
+        { macAddress: "S2" }
+      ];
+      const sensorsG2 = [
+        { macAddress: "S3" }
+      ];
+      gatewayRepo.getAllGatewaysByNetwork.mockResolvedValue(gateways as any);
+      sensorRepo.getAllSensors.mockImplementation((networkCode, gatewayMac) => {
+        if (gatewayMac === "G1") return Promise.resolve(sensorsG1 as any);
+        if (gatewayMac === "G2") return Promise.resolve(sensorsG2 as any);
+        return Promise.resolve([]);
+      });
+      const result = await service.getSensorsByNetwork(network);
+      expect(result).toEqual([...sensorsG1, ...sensorsG2]);
+    });
+    it("returns empty array if no gateways", async () => {
+      const network = { code: "N1" } as any;
+      gatewayRepo.getAllGatewaysByNetwork.mockResolvedValue([]);
+      const result = await service.getSensorsByNetwork(network);
+      expect(result).toEqual([]);
+    });
+  });
 }); 

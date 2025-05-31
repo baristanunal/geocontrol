@@ -1,7 +1,8 @@
 import request from "supertest";
-import { app } from "@app";
 import { beforeAllE2e, afterAllE2e, TEST_USERS } from "@test/e2e/lifecycle";
 import { generateToken } from "@services/authService";
+
+let app;
 
 describe("Measurement Routes (e2e)", () => {
   let token: string;
@@ -11,6 +12,7 @@ describe("Measurement Routes (e2e)", () => {
 
   beforeAll(async () => {
     await beforeAllE2e();
+    app = require("@app").app;
     token = generateToken(TEST_USERS.operator);
 
     await request(app)
@@ -61,7 +63,9 @@ describe("Measurement Routes (e2e)", () => {
       .set("Authorization", `Bearer ${token}`);
 
     expect(res.status).toBe(200);
-    expect(res.body.length).toBeGreaterThan(0);
+    expect(res.body).toHaveProperty("measurements");
+    expect(Array.isArray(res.body.measurements)).toBe(true);
+    expect(res.body.measurements.length).toBeGreaterThan(0);
   });
 
   it("GET stats", async () => {
@@ -84,7 +88,8 @@ describe("Measurement Routes (e2e)", () => {
       .set("Authorization", `Bearer ${token}`);
 
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body)).toBe(true);
+    expect(res.body).toHaveProperty("measurements");
+    expect(Array.isArray(res.body.measurements)).toBe(true);
   });
 
   it("GET network measurements", async () => {

@@ -4,6 +4,7 @@ import { NetworkRepository } from "@repositories/NetworkRepository";
 import { NotFoundError } from "@models/errors/NotFoundError";
 import { MeasurementToJSON } from "@models/dto/Measurement";
 import { MeasurementsToJSON } from "@models/dto/Measurements";
+import { SensorService } from "@services/sensorService";
 
 function calculateStats(measurements: { value: number }[], startDate?: string, endDate?: string) {
   if (!measurements.length) {
@@ -36,6 +37,7 @@ export class MeasurementService {
   private measurementRepo = new MeasurementRepository();
   private sensorRepo = new SensorRepository();
   private networkRepo = new NetworkRepository();
+  private sensorService = new SensorService();
 
   async storeMeasurement(networkCode: string, gatewayMac: string, sensorMac: string, value: number, createdAt?: string) {
     const sensor = await this.sensorRepo.getSensorByMacAddress(networkCode, gatewayMac, sensorMac);
@@ -102,7 +104,7 @@ export class MeasurementService {
   async getMeasurementsForNetwork(networkCode: string, startDate?: string, endDate?: string) {
     const network = await this.networkRepo.getNetworkByCode(networkCode);
     if (!network) throw new NotFoundError("Network not found");
-    const sensors = await this.sensorRepo.getSensorsByNetwork(network);
+    const sensors = await this.sensorService.getSensorsByNetwork(network);
     const start = startDate ? new Date(startDate) : undefined;
     const end = endDate ? new Date(endDate) : undefined;
     let results: any[] = [];
@@ -126,7 +128,7 @@ export class MeasurementService {
   async getStatsForNetwork(networkCode: string, startDate?: string, endDate?: string) {
     const network = await this.networkRepo.getNetworkByCode(networkCode);
     if (!network) throw new NotFoundError("Network not found");
-    const sensors = await this.sensorRepo.getSensorsByNetwork(network);
+    const sensors = await this.sensorService.getSensorsByNetwork(network);
     const start = startDate ? new Date(startDate) : undefined;
     const end = endDate ? new Date(endDate) : undefined;
     let results: any[] = [];
@@ -141,7 +143,7 @@ export class MeasurementService {
   async getOutliersForNetwork(networkCode: string, startDate?: string, endDate?: string) {
     const network = await this.networkRepo.getNetworkByCode(networkCode);
     if (!network) throw new NotFoundError("Network not found");
-    const sensors = await this.sensorRepo.getSensorsByNetwork(network);
+    const sensors = await this.sensorService.getSensorsByNetwork(network);
     const start = startDate ? new Date(startDate) : undefined;
     const end = endDate ? new Date(endDate) : undefined;
     let results: any[] = [];

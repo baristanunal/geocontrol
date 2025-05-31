@@ -35,8 +35,8 @@ export class GatewayRepository {
   }
 
 
-  async createGateway(networkCode: string, gateway: Gateway): Promise<void> {
-    this.repo.save({
+  async createGateway(networkCode: string, gateway: Gateway): Promise<GatewayDAO> {
+    return this.repo.save({
       macAddress: gateway.macAddress,
       name: gateway.name,
       description: gateway.description,

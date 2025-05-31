@@ -1,13 +1,15 @@
 import request from "supertest";
-import { app } from "@app";
 import { beforeAllE2e, afterAllE2e, TEST_USERS } from "@test/e2e/lifecycle";
 import { generateToken } from "@services/authService";
+
+let app;
 
 describe("Network Routes (e2e)", () => {
   let token: string;
 
   beforeAll(async () => {
     await beforeAllE2e();
+    app = require("@app").app;
     token = generateToken(TEST_USERS.admin);
   });
 

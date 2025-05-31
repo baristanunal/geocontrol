@@ -30,8 +30,8 @@ export function validateGetMeasurementByNetworkRequest(req: Request, res: Respon
   const queryParams = req.query;
   const startDate: string | undefined = queryParams.startDate as string | undefined;
   const endDate: string | undefined = queryParams.endDate as string | undefined;
-  if (!networkCode || !startDate || !endDate) {
-    return next(new AppError("'networkCode', 'startDate', and 'endDate' are required", 400));
+  if (!networkCode) {
+    return next(new AppError("'networkCode' is required", 400));
   }
   if (startDate && isNaN(Date.parse(startDate))) {
     return next(new AppError("'startDate' must be a valid date if provided", 400));

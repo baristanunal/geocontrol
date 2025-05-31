@@ -35,6 +35,8 @@ describe("GatewayRepository: SQLite in-memory", () => {
     macAddress: "00:11:22:33:44:55",
     name: "Test Gateway",
     description: "Testing gateway",
+    networkCode: "network-1",
+    network: { code: "network-1", name: "Test Network", description: "Network for testing" },
   };
 
   it("create and fetch gateway by MAC", async () => {

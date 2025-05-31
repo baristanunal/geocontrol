@@ -6,6 +6,7 @@ import { NetworkRepository } from "@repositories/NetworkRepository";
 import { SensorDAO } from "@models/dao/SensorDAO";
 import { throwConflictIfFound } from "@utils";
 import { ConflictError } from "@models/errors/ConflictError";
+import { NetworkDAO } from "@models/dao/NetworkDAO";
 
 export class SensorService {
   private repository = new SensorRepository();
@@ -70,7 +71,7 @@ export class SensorService {
     if (existingSensor) {
       throw new ConflictError("Sensor with MAC address '${sensor.macAddress}' already exists");
     }
-    this.repository.createSensor(
+    await this.repository.createSensor(
       networkCode,
       gatewayMac,
       sensor.macAddress,
@@ -124,5 +125,19 @@ export class SensorService {
       throw new NotFoundError("Sensor with MAC address '${sensorMac}' not found");
     }
     this.repository.deleteSensor(sensor);
+  }
+
+  /**
+   * Get all sensors for a given network.
+   * @param network - The network entity.
+   */
+  async getSensorsByNetwork(network: NetworkDAO): Promise<SensorDAO[]> {
+    const gateways = await this.gatewayRepository.getAllGatewaysByNetwork(network.code);
+    let sensors: SensorDAO[] = [];
+    for (const gateway of gateways) {
+      const gatewaySensors = await this.repository.getAllSensors(network.code, gateway.macAddress);
+      sensors = sensors.concat(gatewaySensors);
+    }
+    return sensors;
   }
 }
