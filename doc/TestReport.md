@@ -319,6 +319,6 @@ This bottom-up integration and testing sequence ensured early fault detection at
 
 ## Coverage white box
 
-Current coverage is %. In the next iteration, it will be improved.
+Current coverage is 91%. In the next iteration, it will be improved to 100% ideally.
 
 ![Coverage White Box](diagrams/GeoControl-Coverage.png)
