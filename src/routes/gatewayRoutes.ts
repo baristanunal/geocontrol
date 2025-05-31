@@ -1,31 +1,60 @@
-import AppError from "@models/errors/AppError";
 import { Router } from "express";
+import { authenticateUser } from "@middlewares/authMiddleware";
+import { UserType } from "@models/UserType";
+import { getAllGateways, getGateway, createGateway, updateGateway, deleteGateway } from "@controllers/gatewayController";
 
 const router = Router({ mergeParams: true });
 
-// Get all gateways (Any authenticated user)
-router.get("", (req, res, next) => {
-  throw new AppError("Method not implemented", 500);
+// Get all gateways of a network (Any authenticated user)
+router.get("/", authenticateUser(), async (req, res, next) => {
+  try {
+    const gateways = await getAllGateways(req.params.networkCode);
+    res.status(200).json(gateways);
+  } catch (error) {
+    next(error);
+  }
 });
 
 // Create a new gateway (Admin & Operator)
-router.post("", (req, res, next) => {
-  throw new AppError("Method not implemented", 500);
+router.post("/", 
+  authenticateUser([UserType.Admin, UserType.Operator]), 
+  async (req, res, next) => {
+  try {
+    await createGateway(req.params.networkCode, req.body);
+    res.status(201).send();
+  } catch (error) {
+    next(error);
+  }
 });
 
 // Get a specific gateway (Any authenticated user)
-router.get("/:gatewayMac", (req, res, next) => {
-  throw new AppError("Method not implemented", 500);
+router.get("/:gatewayMac", authenticateUser(), async (req, res, next) => {
+  try {
+    const gateway = await getGateway(req.params.networkCode, req.params.gatewayMac)
+    res.status(200).json(gateway);
+  } catch (error) {
+    next(error);
+  }
 });
 
 // Update a gateway (Admin & Operator)
-router.patch("/:gatewayMac", (req, res, next) => {
-  throw new AppError("Method not implemented", 500);
+router.patch("/:gatewayMac", authenticateUser([UserType.Admin, UserType.Operator]), async (req, res, next) => {
+  try {
+    await updateGateway(req.params.networkCode, req.params.gatewayMac, req.body);
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
 });
 
 // Delete a gateway (Admin & Operator)
-router.delete("/:gatewayMac", (req, res, next) => {
-  throw new AppError("Method not implemented", 500);
+router.delete("/:gatewayMac", authenticateUser([UserType.Admin, UserType.Operator]), async (req, res, next) => {
+  try {
+    await deleteGateway(req.params.networkCode, req.params.gatewayMac);
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
 });
 
 export default router;
