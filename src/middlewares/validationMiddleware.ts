@@ -1,4 +1,6 @@
 import AppError from "@models/errors/AppError";
+import { parseISODateParamToUTC } from "@utils";
+import { isValid } from "date-fns";
 import { Request, Response, NextFunction } from "express";
 
 export function validateMeasurementRequest(req: Request, res: Response, next: NextFunction) {
@@ -33,13 +35,18 @@ export function validateGetMeasurementByNetworkRequest(req: Request, res: Respon
   if (!networkCode) {
     return next(new AppError("'networkCode' is required", 400));
   }
-  if (startDate && isNaN(Date.parse(startDate))) {
-    return next(new AppError("'startDate' must be a valid date if provided", 400));
+  // use parseISODateParamToUTC to validate startDate and endDate
+  const startDateUTC = parseISODateParamToUTC(startDate);
+  const endDateUTC = parseISODateParamToUTC(endDate);
+
+  if (startDate && !isValid(startDateUTC)) {
+    return next(new AppError("'startDate' must match format 'date-time'", 400));
   }
-  if (endDate && isNaN(Date.parse(endDate))) {
-    return next(new AppError("'endDate' must be a valid date if provided", 400));
+  if (endDate && !isValid(endDateUTC)) {
+    return next(new AppError("'endDate' must match format 'date-time' ", 400));
   }
-  if (startDate && endDate && new Date(startDate) > new Date(endDate)) {
+
+  if (startDateUTC && endDateUTC && startDateUTC > endDateUTC) {
     return next(new AppError("'startDate' must be before 'endDate'", 400));
   }
   next();
