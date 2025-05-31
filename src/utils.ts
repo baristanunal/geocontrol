@@ -26,27 +26,7 @@ export function throwConflictIfFound<T>(
 
 export function parseISODateParamToUTC(param: unknown): Date | undefined {
   if (typeof param !== "string") return undefined;
-
   const date = parseISO(decodeURIComponent(param));
   return isValid(date) ? new Date(date.getTime()) : undefined;
 }
 
-export function parseStringArrayParam(param?: unknown): string[] | undefined {
-  if (Array.isArray(param)) {
-    return param
-      .map((s) => (typeof s === "string" ? s.trim() : ""))
-      .join(",")
-      .split(",")
-      .map((s) => s.trim())
-      .filter((s) => s !== "");
-  }
-
-  if (typeof param === "string") {
-    return param
-      .split(",")
-      .map((s) => s.trim())
-      .filter((s) => s !== "");
-  }
-
-  return undefined;
-}
