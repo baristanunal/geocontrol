@@ -63,7 +63,7 @@ export class NetworkService {
    */
   async getNetworkByCode(code: string): Promise<NetworkDAO> {
     const network = await this.repo.getNetworkByCode(code);
-    if (!network) throw new Error("Network with code '${code}' not found");
+    if (!network) throw new NotFoundError("Network with code '${code}' not found");
     return network;
   }
 }
