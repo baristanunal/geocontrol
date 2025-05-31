@@ -1,6 +1,10 @@
 # Test Report
 
-<The goal of this document is to explain how the application was tested, detailing how the test cases were defined and what they cover>
+Project Tite: Geocontrol  
+Test Report Version: 1.0  
+Prepared by: Team 37
+
+The goal of this document is to explain how the application was tested, detailing how the test cases were defined and what they cover.
 
 # Contents
 
@@ -15,7 +19,7 @@
 
 # Dependency graph
 
-     <report the here the dependency graph of EzElectronics>
+![Dependency Graph](diagrams/GeoControl-DependencyGraph.png)
 
 # Integration Approach
 
@@ -315,4 +319,6 @@ This bottom-up integration and testing sequence ensured early fault detection at
 
 ## Coverage white box
 
-Report here the screenshot of coverage values obtained with jest-- coverage
+Current coverage is %. In the next iteration, it will be improved.
+
+![Coverage White Box](diagrams/GeoControl-Coverage.png)
