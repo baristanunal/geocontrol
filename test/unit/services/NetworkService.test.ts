@@ -18,46 +18,50 @@ describe("NetworkService business logic", () => {
     service.repo = repo;
   });
 
-  it("throws ConflictError if creating a duplicate network", async () => {
-    repo.getNetworkByCode.mockResolvedValue({ code: "net001" } as any);
-    await expect(service.createNetwork({ code: "net001", name: "Dup" } as NetworkDTO)).rejects.toThrow(ConflictError);
+  describe("createNetwork", () => {
+    it("throws ConflictError if creating a duplicate network", async () => {
+      repo.getNetworkByCode.mockResolvedValue({ code: "net001" } as any);
+      await expect(service.createNetwork({ code: "net001", name: "Dup" } as NetworkDTO)).rejects.toThrow(ConflictError);
+    });
+    it("creates a network if not duplicate", async () => {
+      repo.getNetworkByCode.mockResolvedValue(null);
+      repo.createNetwork.mockResolvedValue({ code: "net002", name: "New" } as any);
+      await expect(service.createNetwork({ code: "net002", name: "New" } as NetworkDTO)).resolves.toBeUndefined();
+    });
   });
 
-  it("creates a network if not duplicate", async () => {
-    repo.getNetworkByCode.mockResolvedValue(null);
-    repo.createNetwork.mockResolvedValue({ code: "net002", name: "New" } as any);
-    await expect(service.createNetwork({ code: "net002", name: "New" } as NetworkDTO)).resolves.toBeUndefined();
+  describe("getNetworkByCode", () => {
+    it("throws NotFoundError if getting non-existent network", async () => {
+      repo.getNetworkByCode.mockResolvedValue(null);
+      await expect(service.getNetworkByCode("ghost")).rejects.toThrow(NotFoundError);
+    });
+    it("gets a network if it exists", async () => {
+      repo.getNetworkByCode.mockResolvedValue({ code: "net003", name: "Exists" } as any);
+      await expect(service.getNetworkByCode("net003")).resolves.toEqual({ code: "net003", name: "Exists" });
+    });
   });
 
-  it("throws NotFoundError if getting non-existent network", async () => {
-    repo.getNetworkByCode.mockResolvedValue(null);
-    await expect(service.getNetworkByCode("ghost")).rejects.toThrow(Error);
+  describe("updateNetwork", () => {
+    it("throws NotFoundError if updating non-existent network", async () => {
+      repo.getNetworkByCode.mockResolvedValue(null);
+      await expect(service.updateNetwork("ghost", { name: "Update" } as NetworkDTO)).rejects.toThrow(NotFoundError);
+    });
+    it("updates a network if it exists", async () => {
+      repo.getNetworkByCode.mockResolvedValue({ code: "net004", name: "Old" } as any);
+      repo.updateNetwork.mockResolvedValue(undefined);
+      await expect(service.updateNetwork("net004", { name: "New" } as NetworkDTO)).resolves.toBeUndefined();
+    });
   });
 
-  it("gets a network if it exists", async () => {
-    repo.getNetworkByCode.mockResolvedValue({ code: "net003", name: "Exists" } as any);
-    await expect(service.getNetworkByCode("net003")).resolves.toEqual({ code: "net003", name: "Exists" });
-  });
-
-  it("throws NotFoundError if updating non-existent network", async () => {
-    repo.getNetworkByCode.mockResolvedValue(null);
-    await expect(service.updateNetwork("ghost", { name: "Update" } as NetworkDTO)).rejects.toThrow(NotFoundError);
-  });
-
-  it("updates a network if it exists", async () => {
-    repo.getNetworkByCode.mockResolvedValue({ code: "net004", name: "Old" } as any);
-    repo.updateNetwork.mockResolvedValue(undefined);
-    await expect(service.updateNetwork("net004", { name: "New" } as NetworkDTO)).resolves.toBeUndefined();
-  });
-
-  it("throws NotFoundError if deleting non-existent network", async () => {
-    repo.getNetworkByCode.mockResolvedValue(null);
-    await expect(service.deleteNetwork("ghost")).rejects.toThrow(NotFoundError);
-  });
-
-  it("deletes a network if it exists", async () => {
-    repo.getNetworkByCode.mockResolvedValue({ code: "net005", name: "Del" } as any);
-    repo.deleteNetwork.mockResolvedValue(undefined);
-    await expect(service.deleteNetwork("net005")).resolves.toBeUndefined();
+  describe("deleteNetwork", () => {
+    it("throws NotFoundError if deleting non-existent network", async () => {
+      repo.getNetworkByCode.mockResolvedValue(null);
+      await expect(service.deleteNetwork("ghost")).rejects.toThrow(NotFoundError);
+    });
+    it("deletes a network if it exists", async () => {
+      repo.getNetworkByCode.mockResolvedValue({ code: "net005", name: "Del" } as any);
+      repo.deleteNetwork.mockResolvedValue(undefined);
+      await expect(service.deleteNetwork("net005")).resolves.toBeUndefined();
+    });
   });
 }); 
