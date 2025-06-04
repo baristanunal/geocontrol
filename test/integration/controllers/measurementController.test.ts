@@ -8,8 +8,8 @@ describe("measurementController", () => {
   const measurementService = MeasurementService as jest.MockedClass<typeof MeasurementService>;
   const mockMeasurement = { createdAt: new Date(), value: 1, isOutlier: false };
   const mockStats = {
-    startDate: "2025-01-01T00:00:00Z",
-    endDate: "2025-01-01T01:00:00Z",
+    startDate: new Date(),
+    endDate: new Date(),
     mean: 1,
     variance: 0,
     upperThreshold: 2,
@@ -22,7 +22,7 @@ describe("measurementController", () => {
     measurements: [mockMeasurement]
   };
   const mockOutlierResult = {
-    sensorMac: "S1",
+    sensorMacAddress: "S1",
     stats: mockStats,
     measurements: [mockMeasurement]
   };

@@ -7,13 +7,15 @@ import { NotFoundError } from "@models/errors/NotFoundError";
 const mockFind = jest.fn();
 const mockSave = jest.fn();
 const mockRemove = jest.fn();
+const mockUpdate = jest.fn();
 
 jest.mock("@database", () => ({
   AppDataSource: {
     getRepository: () => ({
       find: mockFind,
       save: mockSave,
-      remove: mockRemove
+      remove: mockRemove,
+      update: mockUpdate,
     })
   }
 }));

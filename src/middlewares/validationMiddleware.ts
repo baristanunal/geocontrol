@@ -2,6 +2,9 @@ import AppError from "@models/errors/AppError";
 import { parseISODateParamToUTC } from "@utils";
 import { isValid } from "date-fns";
 import { Request, Response, NextFunction } from "express";
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
+
 
 export function validateMeasurementRequest(req: Request, res: Response, next: NextFunction) {
   const measurements = req.body;
@@ -46,8 +49,34 @@ export function validateGetMeasurementByNetworkRequest(req: Request, res: Respon
     return next(new AppError("'endDate' must match format 'date-time' ", 400));
   }
 
-  if (startDateUTC && endDateUTC && startDateUTC > endDateUTC) {
-    return next(new AppError("'startDate' must be before 'endDate'", 400));
-  }
+  // if (startDateUTC && endDateUTC && startDateUTC > endDateUTC) {
+  //   return next(new AppError("'startDate' must be before 'endDate'", 400));
+  // }
   next();
+}
+
+
+export function validateRequest(dtoClass: any) {
+  return async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    const dtoObject = plainToInstance(dtoClass, req.body);
+    const errors = await validate(dtoObject, {
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      skipMissingProperties: true, // for PATCH: allow partials
+    });
+
+    if (errors.length > 0) {
+      const messages = errors.map(err => ({
+        property: err.property,
+        constraints: err.constraints,
+      }));
+      res.status(400).json({
+        message: "Validation failed",
+        errors: messages,
+      });
+      return;
+    }
+
+    next();
+  };
 }

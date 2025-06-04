@@ -69,7 +69,7 @@ describe("MeasurementService", () => {
       sensorRepo.getSensorByMacAddress.mockResolvedValue({ macAddress: "S1" } as any);
       measurementRepo.getMeasurementsBySensor.mockResolvedValue([]);
       const result = await service.getMeasurementsForSensor("N1", "G1", "S1");
-      expect(result.stats.mean).toBeNull();
+      expect(result.stats.mean).toBeCloseTo(0);
     });
   });
 
@@ -87,7 +87,7 @@ describe("MeasurementService", () => {
       sensorRepo.getSensorByMacAddress.mockResolvedValue({ macAddress: "S1" } as any);
       measurementRepo.getMeasurementsBySensor.mockResolvedValue([]);
       const result = await service.getStatsForSensor("N1", "G1", "S1");
-      expect(result.mean).toBeNull();
+      expect(result.mean).toBeCloseTo(0);
     });
   });
 

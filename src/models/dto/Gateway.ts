@@ -11,7 +11,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
-
+import { IsOptional, IsString, IsArray, IsNotEmpty } from "class-validator";
 import type { Sensor } from './Sensor';
 import {
     SensorFromJSON,
@@ -25,30 +25,42 @@ import {
  * @export
  * @interface Gateway
  */
-export interface Gateway {
+export class Gateway {
     /**
      * Unique identifier for the gateway (MAC address)
      * @type {string}
      * @memberof Gateway
      */
+    @IsOptional()
+    @IsString()
+    @IsNotEmpty()
     macAddress?: string;
+
     /**
      * Name of the gateway
      * @type {string}
      * @memberof Gateway
      */
+    @IsOptional()
+    @IsString()
     name?: string;
+
     /**
      * Description of the gateway
      * @type {string}
      * @memberof Gateway
      */
+    @IsOptional()
+    @IsString()
     description?: string;
+
     /**
      * 
      * @type {Array<Sensor>}
      * @memberof Gateway
      */
+    @IsOptional()
+    @IsArray()
     sensors?: Array<Sensor>;
 }
 

@@ -46,10 +46,23 @@ export class NetworkRepository {
     existingNetwork: NetworkDAO,
     networkUpdated: NetworkDTO
   ): Promise<void> {
-    if (networkUpdated.code) existingNetwork.code = networkUpdated.code;
-    if (networkUpdated.name) existingNetwork.name = networkUpdated.name;
-    if (networkUpdated.description) existingNetwork.description = networkUpdated.description;
-    await this.repo.save(existingNetwork);
+    const oldCode = existingNetwork.code;
+
+    if (networkUpdated.code && networkUpdated.code !== oldCode) {
+      // 1. Manually update the primary key
+      await this.repo.update({ code: oldCode }, { code: networkUpdated.code });
+    }
+  
+    // 2. Then update other fields (if needed)
+    if (networkUpdated.name || networkUpdated.description) {
+      await this.repo.update(
+        { code: networkUpdated.code ?? oldCode },
+        {
+          name: networkUpdated.name,
+          description: networkUpdated.description,
+        }
+      );
+    }
   }
 
   /**

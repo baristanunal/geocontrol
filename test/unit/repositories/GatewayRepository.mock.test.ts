@@ -6,6 +6,7 @@ const mockFind = jest.fn();
 const mockFindOne = jest.fn();
 const mockSave = jest.fn();
 const mockRemove = jest.fn();
+const mockUpdate = jest.fn();
 
 jest.mock("@database", () => ({
   AppDataSource: {
@@ -14,6 +15,7 @@ jest.mock("@database", () => ({
       findOne: mockFindOne,
       save: mockSave,
       remove: mockRemove,
+      update: mockUpdate,
     }),
   },
 }));
@@ -87,7 +89,7 @@ describe("GatewayRepository: mocked DB", () => {
     dao.description = "Old Desc";
     dao.networkCode = "network-1";
 
-    mockSave.mockResolvedValue(undefined);
+    mockUpdate.mockResolvedValue(undefined);
 
     await repo.updateGateway(dao, {
       macAddress: gateway.macAddress,
@@ -95,9 +97,13 @@ describe("GatewayRepository: mocked DB", () => {
       description: "Updated Desc",
     });
 
-    expect(dao.name).toBe("Updated");
-    expect(dao.description).toBe("Updated Desc");
-    expect(mockSave).toHaveBeenCalledWith(dao);
+    expect(mockUpdate).toHaveBeenCalledWith(
+      { macAddress: gateway.macAddress },
+      {
+        name: "Updated",
+        description: "Updated Desc",
+      }
+    );
   });
 
   it("delete gateway", async () => {

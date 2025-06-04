@@ -81,6 +81,15 @@ export class GatewayService {
     if (!existingGateway) {
       throw new NotFoundError("Gateway with MAC address '${macAddress}' not found");
     }
+
+    // Check if the new MAC address is already in use
+    if (gateway.macAddress && gateway.macAddress !== existingGateway.macAddress) {
+      const existingGatewayWithNewMac = await this.repository.getGatewayByMacAddress(networkCode, gateway.macAddress);
+      if (existingGatewayWithNewMac) {
+        throw new ConflictError(`Gateway with MAC address '${gateway.macAddress}' already exists`);
+      }
+    }
+    // Update the gateway
     this.repository.updateGateway(existingGateway, gateway);
   }
 

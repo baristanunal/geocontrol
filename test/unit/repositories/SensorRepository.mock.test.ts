@@ -7,6 +7,7 @@ const mockFind = jest.fn();
 const mockFindOne = jest.fn();
 const mockSave = jest.fn();
 const mockRemove = jest.fn();
+const mockUpdate = jest.fn();
 
 jest.mock("@database", () => ({
   AppDataSource: {
@@ -15,6 +16,7 @@ jest.mock("@database", () => ({
       findOne: mockFindOne,
       save: mockSave,
       remove: mockRemove,
+      update: mockUpdate,
     }),
   },
 }));
@@ -112,7 +114,7 @@ describe("SensorRepository: mocked DB", () => {
     existing.unit = "%";
     existing.gateway = mockGateway;
 
-    mockSave.mockResolvedValue(undefined);
+    mockUpdate.mockResolvedValue(undefined);
 
     await repo.updateSensor(existing, {
       macAddress: sensorDTO.macAddress,
@@ -122,11 +124,15 @@ describe("SensorRepository: mocked DB", () => {
       description: "Updated description",
     });
 
-    expect(existing.name).toBe("Updated Name");
-    expect(existing.variable).toBe("CO₂");
-    expect(existing.unit).toBe("ppm");
-    expect(existing.description).toBe("Updated description");
-    expect(mockSave).toHaveBeenCalledWith(existing);
+    expect(mockUpdate).toHaveBeenCalledWith(
+      { macAddress: existing.macAddress },
+      {
+        name: "Updated Name",
+        variable: "CO₂",
+        unit: "ppm",
+        description: "Updated description",
+      }
+    );
   });
 
   it("delete sensor", async () => {
