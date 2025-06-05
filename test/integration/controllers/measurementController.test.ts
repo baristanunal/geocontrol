@@ -77,10 +77,19 @@ describe("measurementController", () => {
   it("getMeasurementsForNetwork happy path", async () => {
     await expect(measurementController.getMeasurementsForNetwork("n")).resolves.toBeDefined();
   });
+  it("throws if networkCode missing (getMeasurementsForNetwork)", async () => {
+    await expect(measurementController.getMeasurementsForNetwork(undefined as any)).rejects.toThrow(AppError);
+  });
   it("getStatsForNetwork happy path", async () => {
     await expect(measurementController.getStatsForNetwork("n")).resolves.toBeDefined();
+  });
+  it("throws if networkCode missing (getStatsForNetwork)", async () => {
+    await expect(measurementController.getStatsForNetwork(undefined as any)).rejects.toThrow(AppError);
   });
   it("getOutliersForNetwork happy path", async () => {
     await expect(measurementController.getOutliersForNetwork("n")).resolves.toBeDefined();
   });
-}); 
+  it("throws if networkCode missing (getOutliersForNetwork)", async () => {
+    await expect(measurementController.getOutliersForNetwork(undefined as any)).rejects.toThrow(AppError);
+  });
+});

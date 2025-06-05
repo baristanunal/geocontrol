@@ -46,7 +46,6 @@ export function registerRoute(router: Router, path: string, handlers: RouteHandl
     router[lowerMethod](path, ...(handlers[lowerMethod] ?? []));
   }
 
-  // Catch-all for undefined methods
   router.all(path, (req, res, next) => {
     if (!(req.method.toLowerCase() in handlers)) {
       res.set("Allow", allowedMethods).status(405).send("Method Not Allowed");
