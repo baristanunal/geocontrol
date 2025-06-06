@@ -36,7 +36,11 @@ describe("GatewayRepository: SQLite in-memory", () => {
     name: "Test Gateway",
     description: "Testing gateway",
     networkCode: "network-1",
-    network: { code: "network-1", name: "Test Network", description: "Network for testing" },
+    network: {
+      code: "network-1",
+      name: "Test Network",
+      description: "Network for testing",
+    },
   };
 
   it("create and fetch gateway by MAC", async () => {
@@ -53,6 +57,34 @@ describe("GatewayRepository: SQLite in-memory", () => {
   it("get gateway by MAC: not found", async () => {
     const found = await repo.getGatewayByMacAddress("network-1", "ghost");
     expect(found).toBeNull();
+  });
+
+  it("findAll should return all gateways", async () => {
+    await repo.createGateway("network-1", gateway);
+    const result = await repo.findAll();
+
+    expect(result.length).toBeGreaterThan(0);
+    expect(result[0].macAddress).toBe(gateway.macAddress);
+  });
+
+  it("update gateway: no changes", async () => {
+    await repo.createGateway("network-1", gateway);
+    const existing = await repo.getGatewayByMacAddress(
+      "network-1",
+      gateway.macAddress
+    );
+
+    // Pass empty update object
+    await repo.updateGateway(existing!, {});
+
+    const unchanged = await repo.getGatewayByMacAddress(
+      "network-1",
+      gateway.macAddress
+    );
+
+    // Expect original values to remain
+    expect(unchanged?.name).toBe(gateway.name);
+    expect(unchanged?.description).toBe(gateway.description);
   });
 
   it("get all gateways by network", async () => {
@@ -81,6 +113,24 @@ describe("GatewayRepository: SQLite in-memory", () => {
     );
     expect(updated?.name).toBe("Updated Name");
     expect(updated?.description).toBe("Updated Description");
+  });
+
+  it("update gateway: change macAddress", async () => {
+    await repo.createGateway("network-1", gateway);
+    const original = await repo.getGatewayByMacAddress(
+      "network-1",
+      gateway.macAddress
+    );
+
+    const updatedMac = "11:22:33:44:55:66";
+    await repo.updateGateway(original!, {
+      macAddress: updatedMac,
+      name: "Mac Updated",
+    });
+
+    const result = await repo.getGatewayByMacAddress("network-1", updatedMac);
+    expect(result).toBeDefined();
+    expect(result?.name).toBe("Mac Updated");
   });
 
   it("delete gateway", async () => {
