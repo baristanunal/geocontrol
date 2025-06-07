@@ -63,4 +63,41 @@ describe("UserRoutes integration", () => {
     expect(response.status).toBe(403);
     expect(response.body.message).toMatch(/Insufficient rights/);
   });
+
+  it("get all users: internal error propagates to error handler", async () => {
+    (authService.processToken as jest.Mock).mockResolvedValue(undefined);
+    (userController.getAllUsers as jest.Mock).mockRejectedValue(new Error("fail"));
+
+    const response = await request(app)
+      .get("/api/v1/users")
+      .set("Authorization", token);
+
+    expect(response.status).toBe(500); // Default Express error code for unhandled errors
+    expect(response.body.message || response.body.error).toBeDefined();
+  });
+
+  it("create user: internal error propagates to error handler", async () => {
+    (authService.processToken as jest.Mock).mockResolvedValue(undefined);
+    (userController.createUser as jest.Mock).mockRejectedValue(new Error("fail"));
+
+    const response = await request(app)
+      .post("/api/v1/users")
+      .set("Authorization", token)
+      .send({ username: "test", type: UserType.Admin });
+
+    expect(response.status).toBe(500);
+    expect(response.body.message || response.body.error).toBeDefined();
+  });
+
+  it("delete user: internal error propagates to error handler", async () => {
+    (authService.processToken as jest.Mock).mockResolvedValue(undefined);
+    (userController.deleteUser as jest.Mock).mockRejectedValue(new Error("fail"));
+
+    const response = await request(app)
+      .delete("/api/v1/users/test")
+      .set("Authorization", token);
+
+    expect(response.status).toBe(500);
+    expect(response.body.message || response.body.error).toBeDefined();
+  });
 });

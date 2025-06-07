@@ -31,7 +31,3 @@ app.use(measurementRouter);
 
 //This must always be the last middleware added
 app.use(errorHandler);
-
-app.use("*", (req, res) => {
-  res.status(404).json({ message: "Route not found" });
-});

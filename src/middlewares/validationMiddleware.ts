@@ -80,3 +80,17 @@ export function validateRequest(dtoClass: any) {
     next();
   };
 }
+
+export function validateDateQueryParams(req: Request, res: Response, next: NextFunction) {
+  const { startDate, endDate } = req.query;
+  if (
+    (startDate !== undefined && typeof startDate !== "string") ||
+    (endDate !== undefined && typeof endDate !== "string")
+  ) {
+    res.status(400).json({
+      message: "startDate and endDate must be single string values",
+    });
+    return;
+  }
+  next();
+}

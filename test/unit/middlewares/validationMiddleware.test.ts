@@ -2,7 +2,8 @@ import {
     validateMeasurementRequest,
     validateUserRequest,
     validateGetMeasurementByNetworkRequest,
-    validateRequest
+    validateRequest,
+    validateDateQueryParams
   } from '@middlewares/validationMiddleware';
   import AppError from '@models/errors/AppError';
   import { plainToInstance } from 'class-transformer';
@@ -144,3 +145,39 @@ import {
     });
   });
   
+  describe("validateDateQueryParams middleware", () => {
+    it("calls next if startDate and endDate are strings or undefined", () => {
+      const req = { query: { startDate: "2024-01-01", endDate: "2024-01-02" } } as any;
+      const res = {} as any;
+      const next = jest.fn();
+  
+      validateDateQueryParams(req, res, next);
+      expect(next).toHaveBeenCalled();
+    });
+  
+    it("returns 400 if startDate is an array", () => {
+      const req = { query: { startDate: ["a", "b"] } } as any;
+      const json = jest.fn();
+      const status = jest.fn(() => ({ json }));
+      const res = { status } as any;
+      const next = jest.fn();
+  
+      validateDateQueryParams(req, res, next);
+      expect(status).toHaveBeenCalledWith(400);
+      expect(json).toHaveBeenCalledWith({ message: "startDate and endDate must be single string values" });
+      expect(next).not.toHaveBeenCalled();
+    });
+  
+    it("returns 400 if endDate is an array", () => {
+      const req = { query: { endDate: ["a", "b"] } } as any;
+      const json = jest.fn();
+      const status = jest.fn(() => ({ json }));
+      const res = { status } as any;
+      const next = jest.fn();
+  
+      validateDateQueryParams(req, res, next);
+      expect(status).toHaveBeenCalledWith(400);
+      expect(json).toHaveBeenCalledWith({ message: "startDate and endDate must be single string values" });
+      expect(next).not.toHaveBeenCalled();
+    });
+  });

@@ -5,6 +5,7 @@ import * as measurementController from "@controllers/measurementController";
 import {
   validateGetMeasurementByNetworkRequest,
   validateMeasurementRequest,
+  validateDateQueryParams
 } from "@middlewares/validationMiddleware";
 import { authenticateUser } from "@middlewares/authMiddleware";
 import { UserType } from "@models/UserType";
@@ -19,6 +20,7 @@ registerRoute(
     get: [
       // Retrieve measurements for a specific sensor
       authenticateUser(),
+      validateDateQueryParams,
       async (req, res, next) => {
         try {
           const { networkCode, gatewayMac, sensorMac } = req.params;
@@ -41,20 +43,11 @@ registerRoute(
     // Store a measurement for a sensor (Admin & Operator)
     post: [
       authenticateUser([UserType.Admin, UserType.Operator]),
-      // validateRequest(Measurement),
       validateMeasurementRequest,
       async (req, res, next) => {
         try {
           const { networkCode, gatewayMac, sensorMac } = req.params;
           const measurements = req.body;
-          if (!Array.isArray(measurements)) {
-            res
-              .status(400)
-              .json({
-                message: "Request body must be an array of measurements",
-              });
-            return;
-          }
           // Use atomic controller function
           const results = await measurementController.storeMeasurements(
             networkCode,
@@ -75,15 +68,12 @@ registerRoute(router, CONFIG.ROUTES.V1_SENSORS + "/:sensorMac/stats", {
   // Retrieve statistics for a specific sensor
   get: [
     authenticateUser(),
+    validateDateQueryParams,
     async (req, res, next) => {
       try {
         const { networkCode, gatewayMac, sensorMac } = req.params;
-        const startDate =
-          typeof req.query.startDate === "string"
-            ? req.query.startDate
-            : undefined;
-        const endDate =
-          typeof req.query.endDate === "string" ? req.query.endDate : undefined;
+        const startDate = req.query.startDate as string | undefined;
+        const endDate = req.query.endDate as string | undefined;
         res.json(
           await measurementController.getStatsForSensor(
             networkCode,
@@ -104,15 +94,12 @@ registerRoute(router, CONFIG.ROUTES.V1_SENSORS + "/:sensorMac/outliers", {
   get: [
     // Retrieve only outliers for a specific sensor
     authenticateUser(),
+    validateDateQueryParams,
     async (req, res, next) => {
       try {
         const { networkCode, gatewayMac, sensorMac } = req.params;
-        const startDate =
-          typeof req.query.startDate === "string"
-            ? req.query.startDate
-            : undefined;
-        const endDate =
-          typeof req.query.endDate === "string" ? req.query.endDate : undefined;
+        const startDate = req.query.startDate as string | undefined;
+        const endDate = req.query.endDate as string | undefined;
         res.json(
           await measurementController.getOutliersForSensor(
             networkCode,
@@ -161,6 +148,7 @@ registerRoute(router, CONFIG.ROUTES.V1_NETWORKS + "/:networkCode/stats", {
   get: [
     // Retrieve statistics for a set of sensors of a specific network
     authenticateUser(),
+    validateDateQueryParams,
     async (req, res, next) => {
       try {
         const { networkCode } = req.params;
@@ -184,15 +172,12 @@ registerRoute(router, CONFIG.ROUTES.V1_NETWORKS + "/:networkCode/outliers", {
   get: [
     // Retrieve only outliers for a set of sensors of a specific network
     authenticateUser(),
+    validateDateQueryParams,
     async (req, res, next) => {
       try {
         const { networkCode } = req.params;
-        const startDate =
-          typeof req.query.startDate === "string"
-            ? req.query.startDate
-            : undefined;
-        const endDate =
-          typeof req.query.endDate === "string" ? req.query.endDate : undefined;
+        const startDate = req.query.startDate as string | undefined;
+        const endDate = req.query.endDate as string | undefined;
         res.json(
           await measurementController.getOutliersForNetwork(
             networkCode,
