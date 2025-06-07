@@ -6,7 +6,7 @@ import { MeasurementToJSON, Measurement } from "@models/dto/Measurement";
 import { MeasurementsToJSON } from "@models/dto/Measurements";
 import { SensorService } from "@services/sensorService";
 
-function calculateStats(measurements: Measurement[], startDate?: string, endDate?: string) {
+export function calculateStats(measurements: Measurement[], startDate?: string, endDate?: string) {
 
     const formatDate = (dateStr?: string) =>
         dateStr ? new Date(dateStr) : null;
@@ -33,8 +33,8 @@ function calculateStats(measurements: Measurement[], startDate?: string, endDate
 
 
   return {
-    startDate: startDateObj ?? null,
-    endDate: endDateObj ?? null,
+    startDate: startDateObj,
+    endDate: endDateObj,
     mean,
     variance,
     upperThreshold,
@@ -73,7 +73,7 @@ export class MeasurementService {
     const measurementsWithOutlier = measurements.map(m => ({
       createdAt: m.createdAt,
       value: m.value,
-      isOutlier: stats.mean !== null && stats.variance !== null ? (m.value > stats.upperThreshold || m.value < stats.lowerThreshold) : false
+      isOutlier: m.value > stats.upperThreshold || m.value < stats.lowerThreshold
     }));
     return {
       sensorMacAddress: sensor.macAddress,
@@ -123,7 +123,7 @@ export class MeasurementService {
       const measurementsWithOutlier = measurements.map(m => ({
         createdAt: m.createdAt.toISOString(),
         value: m.value,
-        isOutlier: stats.mean !== null && stats.variance !== null ? (m.value > stats.upperThreshold || m.value < stats.lowerThreshold) : false
+        isOutlier: m.value > stats.upperThreshold || m.value < stats.lowerThreshold
       }));
       results.push({
         sensorMacAddress: sensor.macAddress,
