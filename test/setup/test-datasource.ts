@@ -22,7 +22,7 @@ export async function initializeTestDataSource(): Promise<void> {
 export async function closeTestDataSource(): Promise<void> {
   if (TestDataSource.isInitialized) {
     // Optional but helpful small delay
-    await new Promise((r) => setTimeout(r, 500));
+    await new Promise((r) => setTimeout(r, 100));
     await TestDataSource.destroy();
   }
 }
