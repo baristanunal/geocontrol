@@ -85,6 +85,82 @@ describe("SensorRepository: SQLite in-memory", () => {
     expect(sensors.map((s) => s.macAddress)).toContain("22:22:22:22:22:22");
   });
 
+  it("update sensor: only unit is updated", async () => {
+    await repo.createSensor(
+      "net-1",
+      gateway.macAddress,
+      "66:66:66:66:66:66",
+      "SensorOne",
+      "temperature",
+      "C"
+    );
+
+    const existing = await repo.getSensorByMacAddress(
+      "net-1",
+      gateway.macAddress,
+      "66:66:66:66:66:66"
+    );
+
+    await repo.updateSensor(existing!, {
+      macAddress: "66:66:66:66:66:66",
+      unit: "Kelvin",
+    });
+
+    const updated = await repo.getSensorByMacAddress(
+      "net-1",
+      gateway.macAddress,
+      "66:66:66:66:66:66"
+    );
+
+    expect(updated?.unit).toBe("Kelvin");
+    expect(updated?.name).toBe("SensorOne"); // unchanged
+  });
+
+  it("update sensor: change macAddress", async () => {
+    // Create sensor with original MAC
+    await repo.createSensor(
+      "net-1",
+      gateway.macAddress,
+      "55:55:55:55:55:55",
+      "MacChangeSensor",
+      "light",
+      "lux"
+    );
+
+    const existing = await repo.getSensorByMacAddress(
+      "net-1",
+      gateway.macAddress,
+      "55:55:55:55:55:55"
+    );
+    expect(existing).toBeDefined();
+
+    // Update the MAC address
+    await repo.updateSensor(existing!, {
+      macAddress: "66:66:66:66:66:66",
+      name: "Sensor with new MAC",
+      variable: "light",
+      unit: "lux",
+    });
+
+    const updated = await repo.getSensorByMacAddress(
+      "net-1",
+      gateway.macAddress,
+      "66:66:66:66:66:66"
+    );
+
+    expect(updated).toBeDefined();
+    expect(updated?.macAddress).toBe("66:66:66:66:66:66");
+    expect(updated?.name).toBe("Sensor with new MAC");
+
+    // Make sure the old MAC is gone
+    const old = await repo.getSensorByMacAddress(
+      "net-1",
+      gateway.macAddress,
+      "55:55:55:55:55:55"
+    );
+    expect(old).toBeNull();
+  });
+
   it("update sensor", async () => {
     await repo.createSensor(
       "net-1",

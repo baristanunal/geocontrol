@@ -2015,7 +2015,7 @@ describe("Measurements e2e tests", () => {
       expect(body1).toHaveProperty("variance");
       expect(body1).toHaveProperty("upperThreshold");
       expect(body1).toHaveProperty("lowerThreshold");
-
+      
       expect(body1.mean).toBeCloseTo(0);
       expect(body1.variance).toBeCloseTo(0);
       expect(body1.upperThreshold).toBeCloseTo(0);

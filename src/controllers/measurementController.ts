@@ -3,40 +3,36 @@ import { MeasurementService } from "@services/measurementService";
 
 const measurementService = new MeasurementService();
 
-export async function storeMeasurement(networkCode: string, gatewayMac: string, sensorMac: string, value: number, createdAt?: string): Promise<any> {
+async function validateParams(networkCode: string, gatewayMac: string, sensorMac: string): Promise<void> {
   if (!networkCode) throw new AppError("Network code is required", 400);
   if (!gatewayMac) throw new AppError("Gateway MAC address is required", 400);
   if (!sensorMac) throw new AppError("Sensor MAC address is required", 400);
+}
+
+export async function storeMeasurement(networkCode: string, gatewayMac: string, sensorMac: string, value: number, createdAt?: string): Promise<any> {
+  await validateParams(networkCode, gatewayMac, sensorMac);
   if (typeof value !== "number") throw new AppError("Measurement value is required", 400);
   return measurementService.storeMeasurement(networkCode, gatewayMac, sensorMac, value, createdAt);
 }
 
 export async function storeMeasurements(networkCode: string, gatewayMac: string, sensorMac: string, measurements: { value: number, createdAt?: string }[]): Promise<any[]> {
-  if (!networkCode) throw new AppError("Network code is required", 400);
-  if (!gatewayMac) throw new AppError("Gateway MAC address is required", 400);
-  if (!sensorMac) throw new AppError("Sensor MAC address is required", 400);
+  await validateParams(networkCode, gatewayMac, sensorMac);
   if (!Array.isArray(measurements)) throw new AppError("Measurements must be an array", 400);
   return measurementService.storeMeasurements(networkCode, gatewayMac, sensorMac, measurements);
 }
 
 export async function getMeasurementsForSensor(networkCode: string, gatewayMac: string, sensorMac: string, startDate?: string, endDate?: string): Promise<any> {
-  if (!networkCode) throw new AppError("Network code is required", 400);
-  if (!gatewayMac) throw new AppError("Gateway MAC address is required", 400);
-  if (!sensorMac) throw new AppError("Sensor MAC address is required", 400);
+  await validateParams(networkCode, gatewayMac, sensorMac);
   return measurementService.getMeasurementsForSensor(networkCode, gatewayMac, sensorMac, startDate, endDate);
 }
 
 export async function getStatsForSensor(networkCode: string, gatewayMac: string, sensorMac: string, startDate?: string, endDate?: string): Promise<any> {
-  if (!networkCode) throw new AppError("Network code is required", 400);
-  if (!gatewayMac) throw new AppError("Gateway MAC address is required", 400);
-  if (!sensorMac) throw new AppError("Sensor MAC address is required", 400);
+  await validateParams(networkCode, gatewayMac, sensorMac);
   return measurementService.getStatsForSensor(networkCode, gatewayMac, sensorMac, startDate, endDate);
 }
 
 export async function getOutliersForSensor(networkCode: string, gatewayMac: string, sensorMac: string, startDate?: string, endDate?: string): Promise<any> {
-  if (!networkCode) throw new AppError("Network code is required", 400);
-  if (!gatewayMac) throw new AppError("Gateway MAC address is required", 400);
-  if (!sensorMac) throw new AppError("Sensor MAC address is required", 400);
+  await validateParams(networkCode, gatewayMac, sensorMac);
   return measurementService.getOutliersForSensor(networkCode, gatewayMac, sensorMac, startDate, endDate);
 }
 

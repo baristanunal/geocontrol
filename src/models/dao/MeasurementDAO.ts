@@ -4,6 +4,7 @@ import {
   Column,
   ManyToOne,
   CreateDateColumn,
+  JoinColumn,
 } from "typeorm";
 import { SensorDAO } from "./SensorDAO";
 
@@ -18,9 +19,17 @@ export class MeasurementDAO {
   @CreateDateColumn()
   createdAt: Date;
 
-  @ManyToOne(() => SensorDAO, (sensor) => sensor.measurements ,{
-    cascade: false,
-    eager: false,
+
+  @ManyToOne(() => SensorDAO, (sensor) => sensor.measurements, {
+    onUpdate: "CASCADE",
+    onDelete: "CASCADE",
   })
+  @JoinColumn({ name: "sensorMacAddress", referencedColumnName: "macAddress" })
   sensor: SensorDAO;
+  /** Foreign key to the owning Sensor (macAddress) */
+  @Column()
+  sensorMacAddress: string;
+
+
+
 }

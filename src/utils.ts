@@ -30,3 +30,27 @@ export function parseISODateParamToUTC(param: unknown): Date | undefined {
   return isValid(date) ? new Date(date.getTime()) : undefined;
 }
 
+import { Router, RequestHandler } from "express";
+
+type Method = "get" | "post" | "put" | "patch" | "delete";
+
+type RouteHandlers = {
+  [method in Method]?: RequestHandler[];
+};
+
+export function registerRoute(router: Router, path: string, handlers: RouteHandlers) {
+  const allowedMethods = Object.keys(handlers).map(m => m.toUpperCase()).join(", ");
+
+  for (const method in handlers) {
+    const lowerMethod = method.toLowerCase() as Method;
+    router[lowerMethod](path, ...(handlers[lowerMethod] ?? []));
+  }
+
+  router.all(path, (req, res, next) => {
+    if (!(req.method.toLowerCase() in handlers)) {
+      res.set("Allow", allowedMethods).status(405).send("Method Not Allowed");
+    } else {
+      next();
+    }
+  });
+}

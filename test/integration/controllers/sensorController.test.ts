@@ -8,7 +8,7 @@ jest.mock("@services/mapperService");
 
 describe("sensorController", () => {
   const sensorService = SensorService as jest.MockedClass<typeof SensorService>;
-  const mockSensor: SensorDAO = { macAddress: "mac", name: "sensor", description: "d", variable: "v", unit: "u", gateway: null, measurements: [] };
+  const mockSensor: SensorDAO = { macAddress: "mac", name: "sensor", description: "d", variable: "v", unit: "u", gateway: null, measurements: [], gatewayMacAddress: "gw" };
   (mapSensorDAOToDTO as jest.Mock).mockReturnValue(mockSensor);
 
   beforeEach(() => {

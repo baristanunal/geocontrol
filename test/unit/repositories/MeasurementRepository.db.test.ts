@@ -59,7 +59,7 @@ describe("MeasurementRepository: SQLite in-memory", () => {
     expect(result.sensor.macAddress).toBe(sensor.macAddress);
   });
 
-  it("create multiple measurements", async () => {
+  it("create multiple measurements with and without createdAt", async () => {
     const now = new Date();
     const earlier = new Date(now.getTime() - 60000);
     const results = await repo.createManyMeasurements(sensor, [
@@ -70,6 +70,13 @@ describe("MeasurementRepository: SQLite in-memory", () => {
     expect(results.length).toBe(2);
     expect(results[0].value).toBe(22.1);
     expect(results[1].value).toBe(23.7);
+    expect(results[0].createdAt).toBeInstanceOf(Date);
+    expect(results[1].createdAt).toBeInstanceOf(Date);
+  });
+
+  it("createManyMeasurements with empty array", async () => {
+    const results = await repo.createManyMeasurements(sensor, []);
+    expect(results).toEqual([]);
   });
 
   it("get measurements by sensor (no filter)", async () => {
@@ -80,7 +87,7 @@ describe("MeasurementRepository: SQLite in-memory", () => {
     expect(results[0].sensor.macAddress).toBe(sensor.macAddress);
   });
 
-  it("get measurements by date range", async () => {
+  it("get measurements with both start and end date", async () => {
     const now = new Date();
     const earlier = new Date(now.getTime() - 100000);
     const later = new Date(now.getTime() + 100000);
@@ -90,5 +97,29 @@ describe("MeasurementRepository: SQLite in-memory", () => {
     const results = await repo.getMeasurementsBySensor(sensor, earlier, later);
     expect(results.length).toBe(1);
     expect(results[0].value).toBe(19.5);
+  });
+
+  it("get measurements with only start date", async () => {
+    const now = new Date();
+    const earlier = new Date(now.getTime() - 100000);
+
+    await repo.createMeasurement(sensor, 21.5, now);
+
+    const results = await repo.getMeasurementsBySensor(sensor, earlier);
+    expect(results.length).toBeGreaterThan(0);
+  });
+
+  it("get measurements with only end date", async () => {
+    const now = new Date();
+    const later = new Date(now.getTime() + 100000);
+
+    await repo.createMeasurement(sensor, 22.5, now);
+
+    const results = await repo.getMeasurementsBySensor(
+      sensor,
+      undefined,
+      later
+    );
+    expect(results.length).toBeGreaterThan(0);
   });
 });

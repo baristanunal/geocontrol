@@ -2,19 +2,23 @@ import { MeasurementRepository } from "@repositories/MeasurementRepository";
 import { SensorRepository } from "@repositories/SensorRepository";
 import { NetworkRepository } from "@repositories/NetworkRepository";
 import { NotFoundError } from "@models/errors/NotFoundError";
-import { MeasurementToJSON } from "@models/dto/Measurement";
+import { MeasurementToJSON, Measurement } from "@models/dto/Measurement";
 import { MeasurementsToJSON } from "@models/dto/Measurements";
 import { SensorService } from "@services/sensorService";
 
-function calculateStats(measurements: { value: number }[], startDate?: string, endDate?: string) {
+export function calculateStats(measurements: Measurement[], startDate?: string, endDate?: string) {
+
+    const formatDate = (dateStr?: string) =>
+        dateStr ? new Date(dateStr) : null;
+
   if (!measurements.length) {
     return {
-      startDate: startDate ?? null,
-      endDate: endDate ?? null,
-      mean: null,
-      variance: null,
-      upperThreshold: null,
-      lowerThreshold: null,
+      startDate: formatDate(startDate) ?? null,
+      endDate: formatDate(endDate) ?? null,
+      mean: 0,
+      variance: 0,
+      upperThreshold: 0,
+      lowerThreshold: 0,
     };
   }
   const values = measurements.map(m => m.value);
@@ -23,9 +27,14 @@ function calculateStats(measurements: { value: number }[], startDate?: string, e
   const stdDev = Math.sqrt(variance);
   const upperThreshold = mean + 2 * stdDev;
   const lowerThreshold = mean - 2 * stdDev;
+  // if startDate or endDate is not given, use the earliest and latest measurement date
+  const startDateObj = startDate ? new Date(startDate) : new Date(Math.min(...measurements.map(m => new Date(m.createdAt).getTime())));
+  const endDateObj = endDate ? new Date(endDate) : new Date(Math.max(...measurements.map(m => new Date(m.createdAt).getTime())));
+
+
   return {
-    startDate: startDate ?? null,
-    endDate: endDate ?? null,
+    startDate: startDateObj,
+    endDate: endDateObj,
     mean,
     variance,
     upperThreshold,
@@ -64,7 +73,7 @@ export class MeasurementService {
     const measurementsWithOutlier = measurements.map(m => ({
       createdAt: m.createdAt,
       value: m.value,
-      isOutlier: stats.mean !== null && stats.variance !== null ? (m.value > stats.upperThreshold || m.value < stats.lowerThreshold) : false
+      isOutlier: m.value > stats.upperThreshold || m.value < stats.lowerThreshold
     }));
     return {
       sensorMacAddress: sensor.macAddress,
@@ -95,7 +104,7 @@ export class MeasurementService {
       isOutlier: true
     }));
     return {
-      sensorMac: sensor.macAddress,
+      sensorMacAddress: sensor.macAddress,
       stats,
       measurements: outlierMeasurements
     };
@@ -112,9 +121,9 @@ export class MeasurementService {
       const measurements = await this.measurementRepo.getMeasurementsBySensor(sensor, start, end);
       const stats = calculateStats(measurements, startDate, endDate);
       const measurementsWithOutlier = measurements.map(m => ({
-        createdAt: m.createdAt,
+        createdAt: m.createdAt.toISOString(),
         value: m.value,
-        isOutlier: stats.mean !== null && stats.variance !== null ? (m.value > stats.upperThreshold || m.value < stats.lowerThreshold) : false
+        isOutlier: m.value > stats.upperThreshold || m.value < stats.lowerThreshold
       }));
       results.push({
         sensorMacAddress: sensor.macAddress,
@@ -151,12 +160,12 @@ export class MeasurementService {
       const measurements = await this.measurementRepo.getMeasurementsBySensor(sensor, start, end);
       const stats = calculateStats(measurements, startDate, endDate);
       const outlierMeasurements = measurements.filter(m => stats.mean !== null && stats.variance !== null && (m.value > stats.upperThreshold || m.value < stats.lowerThreshold)).map(m => ({
-        createdAt: m.createdAt,
+        createdAt: m.createdAt.toISOString(),
         value: m.value,
         isOutlier: true
       }));
       results.push({
-        sensorMac: sensor.macAddress,
+        sensorMacAddress: sensor.macAddress,
         stats,
         measurements: outlierMeasurements
       });

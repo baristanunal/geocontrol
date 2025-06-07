@@ -102,6 +102,13 @@ export class SensorService {
     if (!existingSensor) {
       throw new NotFoundError("Sensor with MAC address '${sensorMac}' not found");
     }
+    // check if the sensor with the new MAC address already exists
+    if (sensor.macAddress && sensor.macAddress !== sensorMac) {
+      const sensorWithNewMac = await this.repository.getSensorByMacAddress(networkCode, gatewayMac, sensor.macAddress);
+      if (sensorWithNewMac) {
+        throw new ConflictError("Sensor with MAC address '${sensor.macAddress}' already exists");
+      }
+    }
     this.repository.updateSensor(existingSensor, sensor);
   }
 

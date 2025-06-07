@@ -22,7 +22,7 @@ export class NetworkService {
   async createNetwork(network: NetworkDTO): Promise<void> {
     // check if the network already exists
     const existingNetwork = await this.repo.getNetworkByCode(network.code);
-    if (existingNetwork) throw new ConflictError("Network with code '${network.code}' already exists");
+    if (existingNetwork) throw new ConflictError(`Network with code '${network.code}' already exists`);
     
     await this.repo.createNetwork(
       network.code,
@@ -39,8 +39,13 @@ export class NetworkService {
   async updateNetwork(code: string, network: NetworkDTO): Promise<void> {
     // check if the network exists
     const existingNetwork = await this.repo.getNetworkByCode(code);
-    if (!existingNetwork) throw new NotFoundError("Network with code '${code}' not found");
+    if (!existingNetwork) throw new NotFoundError(`Network with code ${code} not found`);
 
+    // Check if the new network code is already in use
+    if (network.code && code != network.code){
+      const existingNetworkWithNewCode = await this.repo.getNetworkByCode(network.code);
+      if (existingNetworkWithNewCode) throw new ConflictError(`Network with code ${network.code} already exists`);
+    }
     await this.repo.updateNetwork(existingNetwork, network);
   }
 
@@ -51,7 +56,7 @@ export class NetworkService {
   async deleteNetwork(networkCode: string): Promise<void> {
     // check if the network exists
     const existingNetwork = await this.repo.getNetworkByCode(networkCode);
-    if (!existingNetwork) throw new NotFoundError("Network with code '${networkCode}' not found");
+    if (!existingNetwork) throw new NotFoundError(`Network with code '${networkCode}' not found`);
 
     await this.repo.deleteNetwork(existingNetwork);
   }
@@ -63,7 +68,7 @@ export class NetworkService {
    */
   async getNetworkByCode(code: string): Promise<NetworkDAO> {
     const network = await this.repo.getNetworkByCode(code);
-    if (!network) throw new NotFoundError("Network with code '${code}' not found");
+    if (!network) throw new NotFoundError(`Network with code '${code}' not found`);
     return network;
   }
 }

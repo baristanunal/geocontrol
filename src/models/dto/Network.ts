@@ -19,38 +19,52 @@ import {
   GatewayToJSON,
   GatewayToJSONTyped
 } from "./Gateway";
+import { IsNotEmpty, IsOptional, IsString, ValidateNested } from "class-validator";
 
 /**
- *
+ * 
  * @export
- * @interface Network
+ * @class NetworkClass
  */
-export interface Network {
+export class Network {
   /**
-   * Alphanumeric unique identifier for the network
+   * Unique code of the network
    * @type {string}
    * @memberof Network
    */
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
   code?: string;
+
   /**
    * Name of the network
    * @type {string}
    * @memberof Network
    */
+  @IsOptional()
+  @IsString()
   name?: string;
+
   /**
    * Description of the network
    * @type {string}
    * @memberof Network
    */
+  @IsOptional()
+  @IsString()
   description?: string;
+
   /**
-   *
+   * 
    * @type {Array<Gateway>}
    * @memberof Network
    */
+  @IsOptional()
+  @ValidateNested({ each: true })
   gateways?: Array<Gateway>;
 }
+
 
 /**
  * Check if a given object implements the Network interface.

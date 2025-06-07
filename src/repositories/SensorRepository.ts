@@ -56,15 +56,23 @@ export class SensorRepository {
     existingSensor: SensorDAO,
     sensorUpdated: Sensor
   ): Promise<void> {
-    if (sensorUpdated.name) existingSensor.name = sensorUpdated.name;
-    if (sensorUpdated.variable)
-      existingSensor.variable = sensorUpdated.variable;
-    if (sensorUpdated.unit) existingSensor.unit = sensorUpdated.unit;
-    if (sensorUpdated.description)
-      existingSensor.description = sensorUpdated.description;
-    if (sensorUpdated.macAddress)
-      existingSensor.macAddress = sensorUpdated.macAddress;
-    await this.repo.save(existingSensor);
+    if (sensorUpdated.macAddress && sensorUpdated.macAddress != existingSensor.macAddress){
+      // 1. Manually update the primary key
+      await this.repo.update({ macAddress: existingSensor.macAddress }, { macAddress: sensorUpdated.macAddress });        
+    }
+
+    // 2. Then update other fields (if needed)
+    if (sensorUpdated.name || sensorUpdated.description || sensorUpdated.variable || sensorUpdated.unit) {
+      await this.repo.update(
+        { macAddress: sensorUpdated.macAddress ?? existingSensor.macAddress },
+        {
+          name: sensorUpdated.name,
+          description: sensorUpdated.description,
+          variable: sensorUpdated.variable,
+          unit: sensorUpdated.unit
+        }
+      );
+    }
   }
 
   async deleteSensor(sensor: SensorDAO): Promise<void> {

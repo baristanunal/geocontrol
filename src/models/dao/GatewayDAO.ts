@@ -1,4 +1,4 @@
-import { Entity, PrimaryColumn, Column, ManyToOne, OneToMany } from "typeorm";
+import { Entity, Column, ManyToOne, OneToMany, PrimaryGeneratedColumn, JoinColumn, PrimaryColumn } from "typeorm";
 import { NetworkDAO } from "./NetworkDAO";
 import { SensorDAO } from "./SensorDAO";
 
@@ -8,7 +8,7 @@ import { SensorDAO } from "./SensorDAO";
 @Entity("gateways")
 export class GatewayDAO {
   /** MAC address as primary key */
-  @PrimaryColumn({ nullable: false })
+  @PrimaryColumn({ nullable: false})
   macAddress!: string;
 
   /** Human-readable name */
@@ -19,16 +19,19 @@ export class GatewayDAO {
   @Column({ nullable: true })
   description?: string;
 
+
+  @ManyToOne(() => NetworkDAO, (network) => network.gateways, {
+    onUpdate: "CASCADE",
+    onDelete: "CASCADE",
+  })
+  @JoinColumn({ name: "networkCode", referencedColumnName: "code" })
+  network: NetworkDAO;
   /** Foreign key to the owning Network (networkCode) */
   @Column()
-  networkCode!: string;
-
-  /** Many-to-one relation back to its Network */
-  @ManyToOne(() => NetworkDAO, (network) => network.gateways)
-  network!: NetworkDAO;
+  networkCode: string;
 
   @OneToMany(() => SensorDAO, (sensor) => sensor.gateway, {
-    cascade: false,
+    cascade: true,
     eager: false,
   })
   sensors: SensorDAO[];

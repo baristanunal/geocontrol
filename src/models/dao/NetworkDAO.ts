@@ -13,7 +13,7 @@ export class NetworkDAO {
   description: string;
 
   @OneToMany(() => GatewayDAO, (gateway) => gateway.network, {
-    cascade: false,
+    cascade: true,
     eager: false,
   })
   gateways?: GatewayDAO[];

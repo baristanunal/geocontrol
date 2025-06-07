@@ -12,43 +12,61 @@
  * Do not edit the class manually.
  */
 
+import { IsNotEmpty, IsOptional, IsString } from "class-validator";
+
 /**
- *
+ * 
  * @export
- * @interface Sensor
+ * @class Sensor
  */
-export interface Sensor {
+export class Sensor {
   /**
    * Unique identifier for the sensor (MAC address)
    * @type {string}
    * @memberof Sensor
    */
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
   macAddress?: string;
+
   /**
    * Name of the sensor
    * @type {string}
    * @memberof Sensor
    */
+  @IsOptional()
+  @IsString()
   name?: string;
+
   /**
    * Description of the sensor
    * @type {string}
    * @memberof Sensor
    */
+  @IsOptional()
+  @IsString()
   description?: string;
+
   /**
    * Variable associated with the sensor
    * @type {string}
    * @memberof Sensor
    */
+  @IsOptional()
+  @IsString()
   variable?: string;
+
   /**
    * Unit of the variable
    * @type {string}
    * @memberof Sensor
    */
+  @IsOptional()
+  @IsString()
   unit?: string;
 }
+
 
 /**
  * Check if a given object implements the Sensor interface.

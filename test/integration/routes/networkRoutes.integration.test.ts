@@ -2,7 +2,6 @@ import request from "supertest";
 import { app } from "@app";
 import * as authService from "@services/authService";
 import * as networkController from "@controllers/networkController";
-import { UserType } from "@models/UserType";
 import { UnauthorizedError } from "@models/errors/UnauthorizedError";
 import { InsufficientRightsError } from "@models/errors/InsufficientRightsError";
 import { Network } from "@dto/Network";
@@ -111,4 +110,30 @@ describe("NetworkRoutes integration", () => {
     expect(res.status).toBe(403);
     expect(res.body.message).toMatch(/Insufficient rights/);
   });
+
+  it("GET /networks → internal error propagates to error handler", async () => {
+    (authService.processToken as jest.Mock).mockResolvedValue(undefined);
+    (networkController.getAllNetworks as jest.Mock).mockRejectedValue(new Error("fail"));
+  
+    const res = await request(app)
+      .get("/api/v1/networks")
+      .set("Authorization", token);
+  
+    expect(res.status).toBe(500);
+    expect(res.body.message || res.body.error).toBeDefined();
+  });
+  
+  it("POST /networks → internal error propagates to error handler", async () => {
+    (authService.processToken as jest.Mock).mockResolvedValue(undefined);
+    (networkController.createNetwork as jest.Mock).mockRejectedValue(new Error("fail"));
+  
+    const res = await request(app)
+      .post("/api/v1/networks")
+      .set("Authorization", token)
+      .send({ code: "net-z", name: "ErrorNet" });
+  
+    expect(res.status).toBe(500);
+    expect(res.body.message || res.body.error).toBeDefined();
+  });
+  
 });

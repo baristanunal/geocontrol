@@ -66,11 +66,11 @@ describe("Gateway Routes (e2e)", () => {
     expect(res.body.name).toBe("Updated Gateway");
   });
 
-  // it("DELETE gateway", async () => {
-  //   const res = await request(app)
-  //     .delete(`/api/v1/networks/net-gw/gateways/${mac}`)
-  //     .set("Authorization", `Bearer ${token}`);
+  it("DELETE gateway", async () => {
+    const res = await request(app)
+      .delete(`/api/v1/networks/net-gw/gateways/${mac}`)
+      .set("Authorization", `Bearer ${token}`);
 
-  //   expect(res.status).toBe(204);
-  // });
+    expect(res.status).toBe(204);
+  });
 });

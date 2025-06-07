@@ -4,6 +4,7 @@ import { NetworkDAO } from "@dao/NetworkDAO";
 const mockFind = jest.fn();
 const mockSave = jest.fn();
 const mockRemove = jest.fn();
+const mockUpdate = jest.fn();
 
 jest.mock("@database", () => ({
   AppDataSource: {
@@ -12,6 +13,7 @@ jest.mock("@database", () => ({
       save: mockSave,
       remove: mockRemove,
       findOne: mockFind,
+      update: mockUpdate,
     }),
   },
 }));

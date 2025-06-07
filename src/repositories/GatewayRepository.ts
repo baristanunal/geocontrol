@@ -45,10 +45,21 @@ export class GatewayRepository {
   }
 
   async updateGateway(existingGateway: GatewayDAO, gatewayUpdated: Gateway): Promise<void> {
-    if (gatewayUpdated.name) existingGateway.name = gatewayUpdated.name;
-    if (gatewayUpdated.description) existingGateway.description = gatewayUpdated.description;
-    if (gatewayUpdated.macAddress) existingGateway.macAddress = gatewayUpdated.macAddress;
-    await this.repo.save(existingGateway);
+    if (gatewayUpdated.macAddress && gatewayUpdated.macAddress != existingGateway.macAddress){
+      // 1. Manually update the primary key
+      await this.repo.update({ macAddress: existingGateway.macAddress }, { macAddress: gatewayUpdated.macAddress });        
+    }
+
+    // 2. Then update other fields (if needed)
+    if (gatewayUpdated.name || gatewayUpdated.description) {
+      await this.repo.update(
+        { macAddress: gatewayUpdated.macAddress ?? existingGateway.macAddress },
+        {
+          name: gatewayUpdated.name,
+          description: gatewayUpdated.description
+        }
+      );
+    }  
   }
 
 
