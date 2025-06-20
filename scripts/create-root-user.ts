@@ -31,18 +31,37 @@ export async function createRootUser() {
 
   try {
     const userRepo = new UserRepository();
-    const existingUser = await userRepo
+    
+    // Create root user
+    const existingRootUser = await userRepo
       .getUserByUsername("root")
       .catch(() => null);
 
-    if (existingUser) {
+    if (existingRootUser) {
       logWarn("Root user already exists.");
     } else {
       await userRepo.createUser("root", "rootpassword", UserType.Admin);
       logInfo("Root user created successfully.");
     }
+
+    // Create additional admin users
+    const adminUsers: string[] = [];
+
+    for (const username of adminUsers) {
+      const existingUser = await userRepo
+        .getUserByUsername(username)
+        .catch(() => null);
+
+      if (existingUser) {
+        logWarn(`Admin user ${username} already exists.`);
+      } else {
+        await userRepo.createUser(username, username, UserType.Admin);
+        logInfo(`Admin user ${username} created successfully.`);
+      }
+    }
+
   } catch (error) {
-    logError("Error creating root user:", error);
+    logError("Error creating users:", error);
   } finally {
     try {
       await AppDataSource.destroy();
