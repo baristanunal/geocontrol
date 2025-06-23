@@ -12,6 +12,30 @@ const URL_NETWORKS = "/networks";
 const URL_GATEWAYS = "/:networkCode/gateways";
 const URL_SENSORS = "/:gatewayMac/sensors";
 
+// Function to load entities dynamically
+function loadEntities(): any[] {
+  try {
+    // Check if we're in production (compiled JS) or development (TS)
+    const isProduction = __dirname.includes('dist');
+    const entitiesPath = isProduction 
+      ? path.join(__dirname, '../src/models/dao')  // Go back to src for production
+      : DB_ENTITIES_PATH;
+    
+    const fileExtension = isProduction ? '.js' : '.ts';
+    
+    return readdirSync(entitiesPath)
+      .filter((file) => file.endsWith(fileExtension))
+      .map((file) => {
+        const filePath = path.join(entitiesPath, file);
+        const module = require(filePath);
+        return module[Object.keys(module)[0]];
+      });
+  } catch (error) {
+    console.error('Error loading entities:', error);
+    return [];
+  }
+}
+
 export const TOKEN_LIFESPAN = "24h";
 export const SECRET_KEY = "b}2ZzqQ!eQ!t7rFeT[GHs6FZ+*L]2VqR{vnLn>4-V3[5W-V{f^";
 export const CONFIG = {
@@ -24,14 +48,7 @@ export const CONFIG = {
   DB_PASSWORD: process.env.DB_PASSWORD || undefined,
   DB_NAME: process.env.DB_NAME || DB_PATH,
 
-  DB_ENTITIES: readdirSync(DB_ENTITIES_PATH)
-    .filter((file) => file.endsWith(".ts"))
-    .map(
-      (file) =>
-        require(path.join(DB_ENTITIES_PATH, file))[
-          Object.keys(require(path.join(DB_ENTITIES_PATH, file)))[0]
-        ]
-    ),
+  DB_ENTITIES: loadEntities(),
   SWAGGER_V1_FILE_PATH: path.resolve(__dirname, "../../doc/swagger_v1.yaml"),
   ROUTES: {
     V1_SWAGGER: APP_V1_BASE_URL + "/doc",
