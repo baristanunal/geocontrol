@@ -1,4 +1,61 @@
-# GeoControl API
+# GeoControl
+
+A REST back end for **GeoControl**, a system that monitors physical and environmental values (for example the hydrogeological state of mountain areas) through a hierarchy of **networks → gateways → sensors**. Sensors send time-stamped measurements; the system stores them in UTC and computes statistics and outliers.
+
+Team project (Team 37) for the **Software Engineering** course at **Politecnico di Torino**, Spring 2025. The course provided the OpenAPI specification and the project skeleton; the team wrote the requirements, design documents, implementation and tests.
+
+![System design](doc/diagrams/GeoControl-SystemDesignDiagram.png)
+
+## Features
+
+- **Token-based authentication** (JWT) with three roles: *Admin* (everything, including users), *Operator* (networks, gateways, sensors, measurements) and *Viewer* (read-only).
+- **Topology management**: create, update and delete networks (by code), gateways and sensors (by MAC address).
+- **Measurements**: record values per sensor, with timestamps converted from the sensor's local timezone to UTC.
+- **Statistics and outliers** per sensor or per network: mean, variance, and thresholds at μ ± 2σ; values outside them are flagged as outliers.
+- **OpenAPI-validated API**: 15 resource paths under `/api/v1`, documented with Swagger UI.
+
+## Tech stack
+
+TypeScript · Node.js · Express · TypeORM (SQLite locally, MySQL in Docker) · JWT · express-openapi-validator · Swagger UI · Winston · Jest + Supertest · Docker Compose · GitLab CI
+
+## Architecture
+
+Layered design: **routes → controllers → services → repositories → TypeORM DAOs**, with DTOs and typed errors at the boundaries and middlewares for authentication and error handling.
+
+```
+src/
+├── routes/         # Express routers, one per resource
+├── controllers/    # map requests to services, DAOs to DTOs
+├── services/       # business logic (statistics, outlier detection, UTC handling)
+├── repositories/   # data access for networks, gateways, sensors, measurements, users
+├── models/         # TypeORM entities (dao), DTOs, error classes
+└── middlewares/    # JWT auth with role checks, error handler
+```
+
+## Testing
+
+**539 test cases** across three levels, run on every push to `main` by GitLab CI:
+
+| Level | What it covers |
+|---|---|
+| Unit | repositories, services, middlewares |
+| Integration | controllers and routes, with lower layers mocked |
+| End-to-end | full HTTP flows against a real database, plus acceptance tests per resource |
+
+Statement coverage at delivery: **100%** (see the [test report](doc/TestReport.md)).
+
+![Coverage](doc/diagrams/GeoControl-Coverage-Final.png)
+
+## Documentation
+
+- [Requirements](doc/Requirements.md): stakeholders, use cases, functional and non-functional requirements, class and deployment diagrams
+- [Test report](doc/TestReport.md): dependency graph, integration strategy, coverage
+- [Estimation](doc/Estimation.md), [estimation vs actual](doc/EstimationPart2.md) and [time sheet](doc/TimeSheet.md)
+- [OpenAPI specification](doc/swagger_v1.yaml)
+
+---
+
+# Setup and project reference
 
 ## Installation and Setup
 
